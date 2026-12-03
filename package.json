@@ -7,7 +7,8 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test:banking": "node --test server/banking.test.mjs server/worldfirst.test.mjs"
+    "test:banking": "node --test server/banking.test.mjs server/worldfirst.test.mjs",
+    "test:shop": "node --experimental-strip-types --test tests/shopMetrics.test.ts"
   },
   "dependencies": {
     "react": "^19.2.0",

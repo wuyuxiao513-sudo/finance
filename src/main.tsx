@@ -4,6 +4,7 @@ import {Wallet,LayoutDashboard,FileText,CircleCheck,BookOpen,Plus,ChevronRight,C
 import './style.css';
 import './refined.css';
 import FinanceModules from './FinanceModules';
+import ShopOverview from './ShopOverview';
 import BankConnections from './BankConnections';
 import {loadDemoPayments} from './demoData';
 import {ApprovalDesk,ApprovalRules,Field,PaymentForm,money,type PaymentData,type Save} from './PaymentCenter';
@@ -175,7 +176,7 @@ function App(){
   if(page==='bank_connections'){setRefreshToken(v=>v+1);return}
   if(await load()){setRefreshToken(v=>v+1);setToast('数据已刷新')}
  }}><RefreshCw size={20}/></button><span className="avatar">管</span><span>管理员</span></div></header>
- <main>{page==='bank_connections'?<BankConnections refreshToken={refreshToken}/>:!paymentPages.includes(page)?<FinanceModules page={page} refreshToken={refreshToken}/>:<>
+ <main>{page==='bank_connections'?<BankConnections refreshToken={refreshToken}/>:['business','income','receipt_forecast','goods','shipping','commission','ad_cost','refund_cost'].includes(page)?<ShopOverview page={page} refreshToken={refreshToken}/>:!paymentPages.includes(page)?<FinanceModules page={page} refreshToken={refreshToken}/>:<>
   <section className="hero payment-heading">
    <div><h1>{page==='create'?'发起报销或对公付款':currentMeta?.name}</h1>
     <p>{page==='payment_center'?'查看各付款状态的金额、币种和单据明细。':page==='create'?'填写申请信息并查看预计审批路径。':page==='approvals'?'查看单据进度、核验账户余额并登记付款回单。':'维护审批规则、供应商、合同及参考汇率。'}</p>
