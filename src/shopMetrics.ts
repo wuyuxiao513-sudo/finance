@@ -1,4 +1,26 @@
 export type Row = Record<string, any>;
+
+// Enrich only the explicitly labelled demo report. Never overwrite existing
+// order fees or reuse another store's order number.
+export function mergeDemoShopFees(report:any,fees:any) {
+ if(report?.demo!==true||fees?.demo!==true)return report;
+ if(!Array.isArray(fees.rows)||!Array.isArray(report?.modules?.business?.rows))throw new Error('示例费用数据格式无效');
+ const key=(r:Row)=>JSON.stringify([r.store,r.order_id||r.id]);
+ const byOrder=new Map<string,Row>();
+ for(const row of fees.rows){
+  if(!row||typeof row.store!=='string'||typeof row.order_id!=='string')throw new Error('示例费用缺少店铺或订单号');
+  if(byOrder.has(key(row)))throw new Error('示例费用包含重复订单');
+  for(const field of ['smart_promotion','fbt'])if(typeof row[field]!=='string'||!/^\d+\.\d{2}$/.test(row[field])||BigInt(row[field].replace('.',''))>BigInt(Number.MAX_SAFE_INTEGER))throw new Error('示例费用金额格式无效');
+  byOrder.set(key(row),row);
+ }
+ return {...report,modules:{...report.modules,business:{...report.modules.business,rows:report.modules.business.rows.map((order:Row)=>{
+  const fee=byOrder.get(key(order));
+  if(!fee)return order;
+  const added:Row={};
+  for(const field of ['smart_promotion','fbt'])if(!Object.prototype.hasOwnProperty.call(order,field))added[field]=fee[field];
+  return Object.keys(added).length?{...order,...added,supplemental_fee_source:'人工演示费用，非真实账单'}:order;
+ })}}};
+}
 export type CostConfig = {shop:string[];noReturn:string[];returned:string[]};
 export type Metric = {value:number|null;known:number;missing:string[];count:number};
 export type MetricCard = {key:string;label:string;metric:Metric;hint:string};

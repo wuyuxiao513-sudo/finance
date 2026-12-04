@@ -1,3 +1,4 @@
+import DateRangeFilter from './DateRangeFilter';
 import {useState} from 'react';
 import {ChevronRight} from 'lucide-react';
 import {money, today, type Payment, type PaymentData} from './PaymentCenter';
@@ -9,18 +10,10 @@ const states = [
 ] as const;
 
 type OverviewStatus = (typeof states)[number]['value'];
-type Period = 'all'|'7'|'30'|'month';
+type Period = 'all';
 const noStore = '未归属（历史单据）';
 const pageSize = 8;
 const defaultFilters = {period:'all' as Period, store:'', start:'', end:''};
-
-function periodStart(period:Period, current:string){
- if(period==='all')return '';
- if(period==='month')return current.slice(0,7)+'-01';
- const start=new Date(current+'T00:00:00Z');
- start.setUTCDate(start.getUTCDate()-Number(period)+1);
- return start.toISOString().slice(0,10);
-}
 
 function summarize(rows:Payment[]){
  let total=0;
@@ -44,10 +37,9 @@ export default function PaymentOverview({data}:{data:PaymentData}){
   setFilters(previous=>({...previous,...patch}));
   setPage(1);
  };
- const custom=Boolean(filters.start||filters.end);
  const current=today();
- const start=custom?filters.start:periodStart(filters.period,current);
- const end=custom?filters.end:filters.period==='all'?'':current;
+ const start=filters.start;
+ const end=filters.end;
  const invalidDates=Boolean(start&&end&&start>end);
  const stateByValue=new Map<string,(typeof states)[number]>(states.map(state=>[state.value,state]));
  const payments=data.payments.map(payment=>({
@@ -70,22 +62,12 @@ export default function PaymentOverview({data}:{data:PaymentData}){
  };
  return <>
   <div className="commerce-filters card payment-overview-filters" aria-label="概览筛选" role="group">
-   <label>统计周期<select aria-label="统计周期" value={custom?'custom':filters.period} onChange={event=>
-    set({period:event.target.value as Period,start:'',end:''})}>
-    <option value="all">全部日期</option>
-    <option value="7">近 7 天</option>
-    <option value="30">近 30 天</option>
-    <option value="month">本月至今</option>
-    {custom&&<option value="custom">自定义日期</option>}
-   </select></label>
+   <DateRangeFilter start={start} end={end} referenceDate={current} onChange={range=>set({period:'all',start:range.start,end:range.end})}/>
    <label>店铺<select aria-label="店铺" value={filters.store} onChange={event=>set({store:event.target.value})}>
     <option value="">全部店铺</option>
     {stores.map(store=><option key={store}>{store}</option>)}
    </select></label>
-   <label>开始日期<input type="date" aria-label="开始日期" value={filters.start||(!custom?start:'')}
-    onChange={event=>set({period:'all',start:event.target.value,end})}/></label>
-   <label>结束日期<input type="date" aria-label="结束日期" value={filters.end||(!custom?end:'')}
-    onChange={event=>set({period:'all',end:event.target.value,start})}/></label>
+
    <button type="button" onClick={reset}>重置</button>
    <span className="filter-caption">
     {invalidDates?<span className="payment-warning" role="alert">开始日期须早于或等于结束日期。</span>

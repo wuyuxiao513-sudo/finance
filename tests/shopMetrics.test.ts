@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {calculateShop,normalizeConfig,DEFAULT_CONFIG,type Row,type CostConfig} from '../src/shopMetrics.ts';
+import {calculateShop,mergeDemoShopFees,normalizeConfig,DEFAULT_CONFIG,type Row,type CostConfig} from '../src/shopMetrics.ts';
 
 const emptyConfig:CostConfig={shop:[],noReturn:[],returned:[]};
 const filters={store:'',start:'',end:''};
@@ -216,6 +216,51 @@ test('forecast detail rounding distributes the cent remainder and always reconci
 });
 
 const demoPath=process.env.SHOP_DEMO_FIXTURE||new URL('../public/demo/store-0-all.json',import.meta.url);
+
+test('supplemental demo costs cover every order and reconcile after date, store and formula filtering',()=>{
+ const original=JSON.parse(readFileSync(demoPath,'utf8'));
+ const fees=JSON.parse(readFileSync(new URL('../public/demo/shop-fees.json',import.meta.url),'utf8'));
+ const enriched=mergeDemoShopFees(original,fees);
+ assert.equal(fees.rows.length,56);
+ assert.ok(enriched.modules.business.rows.every((r:Row)=>r.smart_promotion!==undefined&&r.fbt!==undefined));
+ assert.ok(original.modules.business.rows.every((r:Row)=>r.smart_promotion===undefined));
+ const period={store:'',start:'2026-11-03',end:'2026-11-09'};
+ const data=calculateShop(enriched,period);
+ assert.equal(data.components.smart_promotion.value,132);
+ assert.equal(data.components.fbt.value,136.5);
+ assert.equal(card(data,'business','cost').value,4230.51);
+ assert.equal(card(data,'business','profit').value,-1343.51);
+ assert.deepEqual(card(data,'business','cost').missing,[]);
+ assert.deepEqual(data.refundLoss.noReturn.missing,['FDE 发货费']);
+ const sum=(rows:Row[],key:string)=>rows.reduce((n,r)=>n+Math.round(r[key].known*100),0);
+ assert.equal(sum(data.stores,'cost'),423051);
+ assert.equal(sum(data.skus,'cost'),423051);
+ const separate=data.stores.map(r=>calculateShop(enriched,{...period,store:r.store}));
+ assert.equal(separate.reduce((n,r)=>n+Math.round(r.components.smart_promotion.known*100),0),13200);
+ assert.equal(separate.reduce((n,r)=>n+Math.round(r.components.fbt.known*100),0),13650);
+ const without=calculateShop(enriched,period,{...DEFAULT_CONFIG,shop:DEFAULT_CONFIG.shop.filter(k=>!['smart_promotion','fbt'].includes(k))});
+ assert.equal(card(without,'business','cost').value,3962.01);
+ const all=calculateShop(enriched,filters);
+ assert.equal(all.components.smart_promotion.value,452.83);
+ assert.equal(all.components.fbt.value,586.5);
+ assert.equal(card(all,'business','cost').value,16303.16);
+});
+
+test('demo fee enrichment never leaks across stores or real reports, overwrites fees, or accepts duplicate and invalid fees',()=>{
+ const a={store:'A',order_id:'same',smart_promotion:'0.00'};
+ const b={store:'B',order_id:'same'};
+ const raw={demo:true,modules:{business:{rows:[a,b]}}};
+ const fee={store:'A',order_id:'same',smart_promotion:'2.55',fbt:'6.23'};
+ const fees={demo:true,rows:[fee]};
+ const result=mergeDemoShopFees(raw,fees);
+ assert.equal(result.modules.business.rows[0].smart_promotion,'0.00');
+ assert.equal(result.modules.business.rows[0].fbt,'6.23');
+ assert.equal(result.modules.business.rows[1].fbt,undefined);
+ assert.equal((a as Row).fbt,undefined);
+ const live={...raw,demo:false};assert.equal(mergeDemoShopFees(live,fees),live);
+ assert.throws(()=>mergeDemoShopFees(raw,{demo:true,rows:[fee,fee]}),/重复/);
+ assert.throws(()=>mergeDemoShopFees(raw,{demo:true,rows:[{...fee,fbt:'NaN'}]}),/金额/);
+});
 test('real demo full-history and seven-day totals agree with independently inspected values',{skip:!existsSync(demoPath)},()=>{
  const path=demoPath;
  const input=JSON.parse(readFileSync(path,'utf8'));

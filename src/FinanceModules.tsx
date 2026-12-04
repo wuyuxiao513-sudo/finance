@@ -1,3 +1,5 @@
+import DateRangeFilter from './DateRangeFilter';
+import {filterFinanceDateRange} from './financeDateRange';
 import {loadDemoReport} from './demoData';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {Wallet,Package,ChartNoAxesCombined,Search,ChevronRight,ArrowLeft,X,RefreshCw,CalendarDays} from 'lucide-react';
@@ -84,8 +86,6 @@ type Report={
   period_meta?:PeriodMeta;
   modules:Record<string,Module>&{receipt_forecast?:ReceiptForecastModule};
 };
-
-const sevenDayPages=['business','income','receipt_forecast','goods'];
 
 const definitions:Record<string,{title:string;description:string;note:string;columns:[string,string][]}>={
  business:{title:'店铺总览',description:'从订单收入与成本，到店铺经营利润。',note:'店铺成本包含商品、平台与物流净成本；含未结算订单的预估利润。环比数据按等长上一周期自动核算。',columns:[['order_id','订单号'],['store','店铺'],['product','商品'],['date','日期'],['income','订单净收入'],['profit','订单利润'],['status','状态']]},
@@ -408,7 +408,7 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
   [reportScope,setReportScope]=useState(''),
   [error,setError]=useState(''),
   [store,setStore]=useState(''),
-  [period,setPeriod]=useState(sevenDayPages.includes(page)?'7d':'all'),
+  [period,setPeriod]=useState('all'),
   [start,setStart]=useState(''),
   [end,setEnd]=useState(''),
   [active,setActive]=useState(0),
@@ -422,11 +422,10 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
 
  const def=definitions[page]||definitions.income;
  const isReceiptForecast=page==='receipt_forecast';
- const scope=new URLSearchParams({module:page,store,period}).toString();
+ const scope=new URLSearchParams({module:page,store,period,start,end}).toString();
 
  useEffect(()=>{
   setActive(0);setShippingSub('all');setRefundFilter(ALL_REFUNDS);setCfNode(null);setIndex(1);setSearch('');setDetail(null);
-  if(sevenDayPages.includes(page)&&period==='all'&&!start&&!end)setPeriod('7d');
  },[page]);
 
  useEffect(()=>{setIndex(1)},[store,period,start,end,search,active,shippingSub,refundFilter,cfNode]);
@@ -434,8 +433,8 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
  useEffect(()=>{
   const controller=new AbortController();
   setError('');
-  loadDemoReport<Report>(page,store,period,controller.signal)
-   .then(d=>{if(!controller.signal.aborted){setReport(d);setReportScope(scope)}})
+  loadDemoReport<Report>(page,store,period==='custom'?'all':period,controller.signal)
+   .then(d=>{if(!controller.signal.aborted){setReport(period==='custom'?filterFinanceDateRange(d,start,end):d);setReportScope(scope)}})
    .catch(e=>{if(e.name!=='AbortError')setError(e.message)});
   return()=>controller.abort();
  },[scope,reload,refreshToken]);
@@ -947,26 +946,7 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
    </section>
 
    <div className="commerce-filters card">
-    <label>
-     统计周期
-     <select
-      aria-label="统计周期"
-      value={(start||end)?'custom':period}
-      onChange={e=>{
-       const val=e.target.value;
-       if(val==='custom')return;
-       setStart('');setEnd('');setPeriod(val);
-      }}
-     >
-      <option value="3d">近 3 天</option>
-      <option value="7d">近 7 天</option>
-      <option value="14d">近 14 天</option>
-      <option value="30d">近 30 天</option>
-      <option value="month">本月至今</option>
-      <option value="all">全部日期</option>
-      {(start||end)&&<option value="custom">自定义日期</option>}
-     </select>
-    </label>
+    <DateRangeFilter start={start||(meta?.current_start??'')} end={end||(meta?.current_end??'')} referenceDate={report?.latest_date||'2026-11-09'} onChange={range=>{setStart(range.start);setEnd(range.end);setPeriod(range.period)}}/>
     <label>
      店铺
      <select aria-label="店铺筛选" value={store} onChange={e=>setStore(e.target.value)}>
@@ -974,27 +954,10 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
       {report?.stores.map(s=><option key={s}>{s}</option>)}
      </select>
     </label>
-    <label>
-     开始日期
-     <input
-      type="date"
-      aria-label="开始日期"
-      value={start||(meta?.current_start??'')}
-      readOnly
-     />
-    </label>
-    <label>
-     结束日期
-     <input
-      type="date"
-      aria-label="结束日期"
-      value={end||(meta?.current_end??'')}
-      readOnly
-     />
-    </label>
-    <button onClick={()=>{setStore('');setStart('');setEnd('');setPeriod(sevenDayPages.includes(page)?'7d':'all');setSearch('');setShippingSub('all');setRefundFilter(ALL_REFUNDS);setCfNode(null)}}>重置</button>
+
+    <button onClick={()=>{setStore('');setStart('');setEnd('');setPeriod('all');setSearch('');setShippingSub('all');setRefundFilter(ALL_REFUNDS);setCfNode(null)}}>重置</button>
     <span className="filter-caption">
-     {isCashflow?'日期用于筛选待收款和待付款。资金计划从今天起推演。':isReceiptForecast?'统计周期筛选未结算订单；历史样本取至所选结束日期。':meta?(
+     {period==='custom'?`当前 ${start} 至 ${end}${isCashflow?' · 余额为当前快照，资金计划仍面向未来':''}`:isCashflow?'日期用于筛选待收款和待付款。资金计划从今天起推演。':isReceiptForecast?'统计周期筛选未结算订单；历史样本取至所选结束日期。':meta?(
       <span className="period-compare-hint">
        <CalendarDays size={13}/>
        当前 {meta.current_start.slice(5)} ~ {meta.current_end.slice(5)}（{meta.days}天）{page!=='accounts'&&` · 环比上一周期 ${meta.previous_start.slice(5)} ~ ${meta.previous_end.slice(5)}`}

@@ -1,0 +1,455 @@
+{
+    "demo":  true,
+    "currency":  "CNY",
+    "description":  "独立示例费用：智能推广按商品销售额的2.5%；FBT操作费按美国示例店4.50元/件、英国示例店6.00元/件。仅用于展示，不代表平台实际费率，未包含在原广告消耗或物流费用中。",
+    "rows":  [
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-TT-0018",
+                     "date":  "2026-11-09",
+                     "smart_promotion":  "6.38",
+                     "fbt":  "6.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-TT-0009",
+                     "date":  "2026-11-09",
+                     "smart_promotion":  "4.80",
+                     "fbt":  "4.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-TT-0017",
+                     "date":  "2026-11-08",
+                     "smart_promotion":  "18.60",
+                     "fbt":  "13.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-TT-0008",
+                     "date":  "2026-11-08",
+                     "smart_promotion":  "13.88",
+                     "fbt":  "18.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-TT-0016",
+                     "date":  "2026-11-07",
+                     "smart_promotion":  "12.05",
+                     "fbt":  "12.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-TT-0007",
+                     "date":  "2026-11-07",
+                     "smart_promotion":  "8.90",
+                     "fbt":  "9.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-TT-0015",
+                     "date":  "2026-11-06",
+                     "smart_promotion":  "5.85",
+                     "fbt":  "4.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-TT-0006",
+                     "date":  "2026-11-06",
+                     "smart_promotion":  "4.28",
+                     "fbt":  "6.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-TT-0014",
+                     "date":  "2026-11-05",
+                     "smart_promotion":  "17.03",
+                     "fbt":  "18.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-TT-0005",
+                     "date":  "2026-11-05",
+                     "smart_promotion":  "12.30",
+                     "fbt":  "13.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-TT-0013",
+                     "date":  "2026-11-04",
+                     "smart_promotion":  "11.00",
+                     "fbt":  "9.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-TT-0004",
+                     "date":  "2026-11-04",
+                     "smart_promotion":  "7.85",
+                     "fbt":  "12.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-TT-0012",
+                     "date":  "2026-11-03",
+                     "smart_promotion":  "5.33",
+                     "fbt":  "6.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-TT-0003",
+                     "date":  "2026-11-03",
+                     "smart_promotion":  "3.75",
+                     "fbt":  "4.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-TT-0011",
+                     "date":  "2026-11-02",
+                     "smart_promotion":  "15.45",
+                     "fbt":  "13.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-TT-0002",
+                     "date":  "2026-11-02",
+                     "smart_promotion":  "10.73",
+                     "fbt":  "18.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-TT-0010",
+                     "date":  "2026-11-01",
+                     "smart_promotion":  "9.95",
+                     "fbt":  "12.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-TT-0001",
+                     "date":  "2026-11-01",
+                     "smart_promotion":  "6.80",
+                     "fbt":  "9.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0038",
+                     "date":  "2026-10-31",
+                     "smart_promotion":  "3.70",
+                     "fbt":  "6.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0037",
+                     "date":  "2026-10-31",
+                     "smart_promotion":  "10.65",
+                     "fbt":  "13.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0036",
+                     "date":  "2026-10-30",
+                     "smart_promotion":  "6.80",
+                     "fbt":  "12.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0035",
+                     "date":  "2026-10-30",
+                     "smart_promotion":  "3.25",
+                     "fbt":  "4.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0034",
+                     "date":  "2026-10-29",
+                     "smart_promotion":  "9.30",
+                     "fbt":  "18.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0033",
+                     "date":  "2026-10-29",
+                     "smart_promotion":  "5.90",
+                     "fbt":  "9.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0032",
+                     "date":  "2026-10-28",
+                     "smart_promotion":  "4.45",
+                     "fbt":  "6.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0031",
+                     "date":  "2026-10-28",
+                     "smart_promotion":  "12.90",
+                     "fbt":  "13.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0030",
+                     "date":  "2026-10-27",
+                     "smart_promotion":  "8.30",
+                     "fbt":  "12.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0029",
+                     "date":  "2026-10-27",
+                     "smart_promotion":  "4.00",
+                     "fbt":  "4.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0028",
+                     "date":  "2026-10-26",
+                     "smart_promotion":  "11.55",
+                     "fbt":  "18.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0027",
+                     "date":  "2026-10-26",
+                     "smart_promotion":  "7.40",
+                     "fbt":  "9.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0026",
+                     "date":  "2026-10-25",
+                     "smart_promotion":  "3.55",
+                     "fbt":  "6.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0025",
+                     "date":  "2026-10-25",
+                     "smart_promotion":  "10.20",
+                     "fbt":  "13.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0024",
+                     "date":  "2026-10-24",
+                     "smart_promotion":  "6.50",
+                     "fbt":  "12.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0023",
+                     "date":  "2026-10-24",
+                     "smart_promotion":  "3.10",
+                     "fbt":  "4.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0022",
+                     "date":  "2026-10-23",
+                     "smart_promotion":  "8.85",
+                     "fbt":  "18.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0021",
+                     "date":  "2026-10-23",
+                     "smart_promotion":  "8.90",
+                     "fbt":  "9.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0020",
+                     "date":  "2026-10-22",
+                     "smart_promotion":  "4.30",
+                     "fbt":  "6.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0019",
+                     "date":  "2026-10-22",
+                     "smart_promotion":  "12.45",
+                     "fbt":  "13.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0018",
+                     "date":  "2026-10-21",
+                     "smart_promotion":  "8.00",
+                     "fbt":  "12.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0017",
+                     "date":  "2026-10-21",
+                     "smart_promotion":  "3.85",
+                     "fbt":  "4.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0016",
+                     "date":  "2026-10-20",
+                     "smart_promotion":  "11.10",
+                     "fbt":  "18.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0015",
+                     "date":  "2026-10-20",
+                     "smart_promotion":  "7.10",
+                     "fbt":  "9.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0014",
+                     "date":  "2026-10-19",
+                     "smart_promotion":  "3.40",
+                     "fbt":  "6.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0013",
+                     "date":  "2026-10-19",
+                     "smart_promotion":  "9.75",
+                     "fbt":  "13.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0012",
+                     "date":  "2026-10-18",
+                     "smart_promotion":  "6.20",
+                     "fbt":  "12.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0011",
+                     "date":  "2026-10-18",
+                     "smart_promotion":  "2.95",
+                     "fbt":  "4.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0010",
+                     "date":  "2026-10-17",
+                     "smart_promotion":  "13.35",
+                     "fbt":  "18.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0009",
+                     "date":  "2026-10-17",
+                     "smart_promotion":  "8.60",
+                     "fbt":  "9.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0008",
+                     "date":  "2026-10-16",
+                     "smart_promotion":  "4.15",
+                     "fbt":  "6.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0007",
+                     "date":  "2026-10-16",
+                     "smart_promotion":  "12.00",
+                     "fbt":  "13.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0006",
+                     "date":  "2026-10-15",
+                     "smart_promotion":  "7.70",
+                     "fbt":  "12.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0005",
+                     "date":  "2026-10-15",
+                     "smart_promotion":  "3.70",
+                     "fbt":  "4.50",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0004",
+                     "date":  "2026-10-14",
+                     "smart_promotion":  "10.65",
+                     "fbt":  "18.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0003",
+                     "date":  "2026-10-14",
+                     "smart_promotion":  "6.80",
+                     "fbt":  "9.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "英国示例店",
+                     "order_id":  "DEMO-OCT-0002",
+                     "date":  "2026-10-13",
+                     "smart_promotion":  "3.25",
+                     "fbt":  "6.00",
+                     "source":  "人工演示费用，非真实账单"
+                 },
+                 {
+                     "store":  "美国示例店",
+                     "order_id":  "DEMO-OCT-0001",
+                     "date":  "2026-10-13",
+                     "smart_promotion":  "9.30",
+                     "fbt":  "13.50",
+                     "source":  "人工演示费用，非真实账单"
+                 }
+             ]
+}

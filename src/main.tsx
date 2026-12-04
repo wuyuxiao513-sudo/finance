@@ -1,3 +1,5 @@
+import EnterpriseFinance from './EnterpriseFinance';
+import {applyPaymentChange,readLocalPayments,PAYMENT_STORAGE_KEY} from './localPayments';
 import {useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Wallet,LayoutDashboard,FileText,CircleCheck,BookOpen,Plus,ChevronRight,ChevronDown,RefreshCw,RotateCcw,Leaf,Clock,Search,X,ArrowUpRight,Building2,ShieldCheck,Menu,Truck,Users,Landmark,CreditCard,ArrowRightLeft,Package,Percent,Megaphone,Calculator} from 'lucide-react';
@@ -64,7 +66,8 @@ function App(){
   [mobile,setMobile]=useState(false),[rateCurrency,setRateCurrency]=useState('USD');
  const [refreshToken,setRefreshToken]=useState(0);
  const request=useRef(0);
- const busy=false;
+ const [busy,setBusy]=useState(false);
+ const saving=useRef(false),currentData=useRef<PaymentData|null>(null);
  const [expanded,setExpanded]=useState<Record<string,boolean>>(()=>{
   const parent=pages.find(p=>p.id===readPage())?.parent;
   return parent?{[parent]:true}:{};
@@ -72,9 +75,9 @@ function App(){
  const load=async(silent=false)=>{
   const serial=++request.current;
   try{
-   const result=await loadDemoPayments<PaymentData>();
+   const result=readLocalPayments(await loadDemoPayments<PaymentData>());
    if(serial!==request.current)return false;
-   setData(result);
+   currentData.current=result;setData(result);
    if(!silent)setError('');
    return true;
   }catch(e){
@@ -93,8 +96,9 @@ function App(){
    setPage(next);setPaymentId(readPaymentId());setError('');setQuery('');setMobile(false);
    window.scrollTo(0,0);
   };
-  addEventListener('hashchange',onHashChange);
-  return()=>removeEventListener('hashchange',onHashChange);
+  const onStorage=(event:StorageEvent)=>{if(event.key===PAYMENT_STORAGE_KEY)void load()};
+  addEventListener('hashchange',onHashChange);addEventListener('storage',onStorage);
+  return()=>{removeEventListener('hashchange',onHashChange);removeEventListener('storage',onStorage)};
  },[]);
  useEffect(()=>{if(toast){const timer=setTimeout(()=>setToast(''),3500);return()=>clearTimeout(timer)}},[toast]);
  useEffect(()=>{
@@ -109,9 +113,17 @@ function App(){
   if(parent)setExpanded(prev=>({...prev,[parent]:true}));
   location.hash=id;setPage(id);setPaymentId('');setMobile(false);setQuery('');setError('');
  };
- const save:Save=async()=>{
-  setToast('演示模式，表单和审批操作不会保存。');
-  return false;
+ const save:Save=async(path,method,body,message)=>{
+  if(saving.current||!currentData.current)return false;
+  saving.current=true;setBusy(true);setError('');
+  try{
+   const base=readLocalPayments(currentData.current);
+   const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date()).replace(' ','T')+'+08:00';
+   const next=applyPaymentChange(base,path,method,body as Record<string,any>,now,'LOCAL-'+crypto.randomUUID());
+   localStorage.setItem(PAYMENT_STORAGE_KEY,JSON.stringify({version:1,data:next}));
+   currentData.current=next;setData(next);setRefreshToken(n=>n+1);setToast(message+'（本机保存）');return true;
+  }catch(e){setError('保存失败：'+(e as Error).message);return false}
+  finally{saving.current=false;setBusy(false)}
  };
  if(!data)return <div className="loading"><Wallet size={38}/><h2>财务工作台</h2>
   <p>{error||'正在读取示例数据…'}</p><button onClick={()=>load()}>重新加载</button></div>;
@@ -172,11 +184,12 @@ function App(){
     )}
    </div>
   );
- })}</nav><div className="sidebar-bottom"><div className="local-card"><Leaf size={25}/><strong>{page==='bank_connections'?'本机账户接入':'财务演示工作台'}</strong><p>{page==='bank_connections'?'经官方授权读取账户数据。':'仅展示示例数据。'}</p></div><p className="local-dot">{page==='bank_connections'?'本机接入 · 仅查询':'公开演示 · 只读'}</p></div></aside><div className={paymentPages.includes(page)?'app payment-area':'app'}><header><div className="breadcrumb"><button className="icon-button mobile-menu" aria-label="展开导航" onClick={()=>setMobile(!mobile)}><Menu/></button><span>财务</span>{parentMeta&&<><ChevronRight size={16}/><button type="button" className="breadcrumb-link" onClick={()=>go(parentMeta.id)}>{parentMeta.name}</button></>}<ChevronRight size={16}/><strong>{currentMeta?.name}</strong></div><div className="header-right"><span className="workspace-tag"><Building2 size={18}/>{page==='bank_connections'?'本机接入空间':'演示工作空间'}</span><i/><button className="icon-button" title="刷新数据" aria-label="刷新数据" onClick={async()=>{
+ })}</nav><div className="sidebar-bottom"><div className="local-card"><Leaf size={25}/><strong>{page==='bank_connections'?'本机账户接入':'财务演示工作台'}</strong><p>{page==='bank_connections'?'经官方授权读取账户数据。':'示例与本机申报记录。'}</p></div><p className="local-dot">{page==='bank_connections'?'本机接入 · 仅查询':'本机演示 · 可保存'}</p></div></aside><div className={paymentPages.includes(page)?'app payment-area':'app'}><header><div className="breadcrumb"><button className="icon-button mobile-menu" aria-label="展开导航" onClick={()=>setMobile(!mobile)}><Menu/></button><span>财务</span>{parentMeta&&<><ChevronRight size={16}/><button type="button" className="breadcrumb-link" onClick={()=>go(parentMeta.id)}>{parentMeta.name}</button></>}<ChevronRight size={16}/><strong>{currentMeta?.name}</strong></div><div className="header-right"><span className="workspace-tag"><Building2 size={18}/>{page==='bank_connections'?'本机接入空间':'演示工作空间'}</span><i/><button className="icon-button" title="刷新数据" aria-label="刷新数据" onClick={async()=>{
   if(page==='bank_connections'){setRefreshToken(v=>v+1);return}
   if(await load()){setRefreshToken(v=>v+1);setToast('数据已刷新')}
  }}><RefreshCw size={20}/></button><span className="avatar">管</span><span>管理员</span></div></header>
- <main>{page==='bank_connections'?<BankConnections refreshToken={refreshToken}/>:['business','income','receipt_forecast','goods','shipping','commission','ad_cost','refund_cost'].includes(page)?<ShopOverview page={page} refreshToken={refreshToken}/>:!paymentPages.includes(page)?<FinanceModules page={page} refreshToken={refreshToken}/>:<>
+ <main>{page==='bank_connections'?<BankConnections refreshToken={refreshToken}/>:['business','income','receipt_forecast','goods','shipping','commission','ad_cost','refund_cost'].includes(page)?<ShopOverview page={page} refreshToken={refreshToken}/>:['profit','enterprise','procurement','reimbursement'].includes(page)?<EnterpriseFinance page={page} payments={data} refreshToken={refreshToken}/>:!paymentPages.includes(page)?<FinanceModules page={page} refreshToken={refreshToken}/>:<>
+  <div className="notice"><ShieldCheck size={17}/><strong>本机演示账簿</strong><span>申报和审批仅保存在当前浏览器；确认付款只登记凭证，不执行银行转账。</span></div>
   <section className="hero payment-heading">
    <div><h1>{page==='create'?'发起报销或对公付款':currentMeta?.name}</h1>
     <p>{page==='payment_center'?'查看各付款状态的金额、币种和单据明细。':page==='create'?'填写申请信息并查看预计审批路径。':page==='approvals'?'查看单据进度、核验账户余额并登记付款回单。':'维护审批规则、供应商、合同及参考汇率。'}</p>
