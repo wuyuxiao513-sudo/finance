@@ -10,7 +10,8 @@
     "test:banking": "node --test server/banking.test.mjs server/worldfirst.test.mjs",
     "test:shop": "node --experimental-strip-types --test tests/shopMetrics.test.ts",
     "test:dates": "node --experimental-strip-types --test tests/financeDateRange.test.ts",
-    "test:enterprise": "node --experimental-strip-types --test tests/enterpriseMetrics.test.ts tests/localPayments.test.ts"
+    "test:enterprise": "node --experimental-strip-types --test tests/enterpriseMetrics.test.ts tests/localPayments.test.ts",
+    "test:cashflow": "node --experimental-strip-types --test tests/cashflowBook.test.ts"
   },
   "dependencies": {
     "react": "^19.2.0",
