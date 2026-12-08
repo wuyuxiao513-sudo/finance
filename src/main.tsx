@@ -1,3 +1,4 @@
+import ShopFeePage from './ShopFeePage';
 import CashflowWorkspace from './CashflowWorkspace';
 import EnterpriseFinance from './EnterpriseFinance';
 import {applyPaymentChange,readLocalPayments,PAYMENT_STORAGE_KEY} from './localPayments';
@@ -13,7 +14,7 @@ import {loadDemoPayments} from './demoData';
 import {ApprovalDesk,ApprovalRules,Field,PaymentForm,money,type PaymentData,type Save} from './PaymentCenter';
 import PaymentOverview from './PaymentOverview';
 import './payments.css';
-type Page='business'|'income'|'receipt_forecast'|'goods'|'shipping'|'commission'|'ad_cost'|'refund_cost'|'profit'|'enterprise'|'procurement'|'firstmile'|'storage'|'reimbursement'|'marketing'|'labor'|'cashflow'|'bank_connections'|'accounts'|'cashflow_ledger'|'cashflow_payables'|'cashflow_receivables'|'create'|'approvals'|'settings'|'payment_center';
+type Page='affiliate'|'smart_promotion'|'fbt'|'business'|'income'|'receipt_forecast'|'goods'|'shipping'|'commission'|'ad_cost'|'refund_cost'|'profit'|'enterprise'|'procurement'|'firstmile'|'storage'|'reimbursement'|'marketing'|'labor'|'cashflow'|'bank_connections'|'accounts'|'cashflow_ledger'|'cashflow_payables'|'cashflow_receivables'|'create'|'approvals'|'settings'|'payment_center';
 const pages:{id:Page;name:string;icon:typeof Wallet;parent?:Page}[]=[
  {id:'business',name:'店铺总览',icon:LayoutDashboard},
  {id:'income',name:'订单收入',icon:LayoutDashboard,parent:'business'},
@@ -23,6 +24,9 @@ const pages:{id:Page;name:string;icon:typeof Wallet;parent?:Page}[]=[
  {id:'commission',name:'平台佣金',icon:Percent,parent:'business'},
  {id:'ad_cost',name:'广告成本',icon:Megaphone,parent:'business'},
  {id:'refund_cost',name:'退款成本',icon:RotateCcw,parent:'business'},
+ {id:'affiliate',name:'联盟佣金',icon:Users,parent:'business'},
+ {id:'smart_promotion',name:'智能推广费用',icon:Megaphone,parent:'business'},
+ {id:'fbt',name:'FBT 操作费用',icon:Package,parent:'business'},
  {id:'profit',name:'企业利润',icon:LayoutDashboard},
  {id:'enterprise',name:'公司成本',icon:Wallet,parent:'profit'},
  {id:'procurement',name:'采购成本',icon:BookOpen,parent:'profit'},
@@ -189,7 +193,7 @@ function App(){
   if(page==='bank_connections'){setRefreshToken(v=>v+1);return}
   if(await load()){setRefreshToken(v=>v+1);setToast('数据已刷新')}
  }}><RefreshCw size={20}/></button><span className="avatar">管</span><span>管理员</span></div></header>
- <main>{page==='bank_connections'?<BankConnections refreshToken={refreshToken}/>:['business','income','receipt_forecast','goods','shipping','commission','ad_cost','refund_cost'].includes(page)?<ShopOverview page={page} refreshToken={refreshToken}/>:['profit','enterprise','procurement','reimbursement'].includes(page)?<EnterpriseFinance page={page} payments={data} refreshToken={refreshToken}/>:['cashflow','accounts','cashflow_ledger','cashflow_receivables','cashflow_payables'].includes(page)?<CashflowWorkspace page={page} refreshToken={refreshToken}/>:!paymentPages.includes(page)?<FinanceModules page={page} refreshToken={refreshToken}/>:<>
+ <main>{['affiliate','smart_promotion','fbt'].includes(page)?<ShopFeePage page={page} refreshToken={refreshToken}/>:page==='bank_connections'?<BankConnections refreshToken={refreshToken}/>:['business','income','receipt_forecast','goods','shipping','commission','ad_cost','refund_cost'].includes(page)?<ShopOverview page={page} refreshToken={refreshToken}/>:['profit','enterprise','procurement','reimbursement'].includes(page)?<EnterpriseFinance page={page} payments={data} refreshToken={refreshToken}/>:['cashflow','accounts','cashflow_ledger','cashflow_receivables','cashflow_payables'].includes(page)?<CashflowWorkspace page={page} refreshToken={refreshToken}/>:!paymentPages.includes(page)?<FinanceModules page={page} refreshToken={refreshToken}/>:<>
   <div className="notice"><ShieldCheck size={17}/><strong>本机演示账簿</strong><span>申报和审批仅保存在当前浏览器；确认付款只登记凭证，不执行银行转账。</span></div>
   <section className="hero payment-heading">
    <div><h1>{page==='create'?'发起报销或对公付款':currentMeta?.name}</h1>

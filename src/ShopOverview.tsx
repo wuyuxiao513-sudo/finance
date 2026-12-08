@@ -12,7 +12,7 @@ type Column={key:string;label:string;kind?:'money'|'number'|'ratio'};
 type Filters={store:string;period:string;start:string;end:string};
 let rememberedFilters:Filters={store:'',period:'all',start:'',end:''};
 const temporaryConfigs:Record<string,CostConfig>={};
-const NAV=[['business','店铺总览'],['income','订单收入'],['receipt_forecast','预计回款收入'],['goods','商品成本'],['shipping','物流费用'],['commission','平台佣金'],['ad_cost','广告成本'],['refund_cost','退款成本']];
+const NAV=[['business','店铺总览'],['income','订单收入'],['receipt_forecast','预计回款收入'],['goods','商品成本'],['shipping','物流费用'],['commission','平台佣金'],['ad_cost','广告成本'],['refund_cost','退款成本'],['affiliate','联盟佣金'],['smart_promotion','智能推广费用'],['fbt','FBT 操作费用']];
 const DESCRIPTIONS:Record<string,string>={business:'从用户付款总额、各项店铺成本，到同一口径下的店铺利润。',income:'按已结算与未结算订单，对照用户付款总额和实际、预计回款。',receipt_forecast:'使用当前可用历史已结算订单的回款系数，估算期间未结算订单回款。',goods:'分别核对已结算、未结算订单的商品成本；未结算部分不含退款订单。',shipping:'分别核对已完成与未结算订单的发货运费；退款运费单独列示。',commission:'分别查看已结算、未结算订单的平台费用，达人佣金在店铺费用组成中单列。',ad_cost:'区分广告消耗、已付与待付，不把充值或付款进度重复计为广告成本。',refund_cost:'按退款订单的用户付款总额查看退款规模，并单独核算可配置的退款损失成本。'};
 const money=(value:number)=>new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY',minimumFractionDigits:2,maximumFractionDigits:2}).format(value);
 const isMetric=(value:unknown):value is Metric=>Boolean(value&&typeof value==='object'&&'known' in value&&'missing' in value);
