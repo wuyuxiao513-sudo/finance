@@ -1,3 +1,5 @@
+import RecordDetailsButton from './RecordDetails';
+import ExpenseImport,{useExpenseRows,expenseModule} from './ExpenseImport';
 import DateRangeFilter from './DateRangeFilter';
 import {filterFinanceDateRange} from './financeDateRange';
 import {loadDemoReport} from './demoData';
@@ -99,7 +101,7 @@ const definitions:Record<string,{title:string;description:string;note:string;col
  profit:{title:'企业利润',description:'从企业收入、公司成本到企业利润，逐项核对收入与支出，并联动公司成本、采购成本、报销成本、头程整柜物流费用、仓储成本、广告成本与人力成本。',note:'企业收入 = 退款后商品净收入；公司成本 = 店铺成本 + 企业经营费用；企业利润 = 企业收入 − 公司成本（订单利润 = 退款后商品收入 − 商品净成本 − 平台费 − 达人佣金 − 发货运费 − 退款运费 + 运费补贴 + 客户自付；未结算订单为预估值）。',columns:[['order_id','订单号'],['store','店铺'],['income','订单净收入'],['cost','商品净成本'],['platform_fee','平台费'],['affiliate','达人佣金'],['outbound','发货运费'],['return_shipping','退款运费'],['subsidy','运费补贴'],['customer_shipping','客户自付'],['profit','订单利润'],['status','状态']]},
  enterprise:{title:'公司成本',description:'核对办公室房租、税务成本、员工报销和对公经营费用。',note:'员工报销与对公经营费用在审批通过时确认。采购货款、待分摊头程运费及广告预充值按原有核算口径处理。',columns:[['id','单据号'],['store','店铺'],['date','费用日期'],['category_label','费用类型'],['purpose','用途'],['source','来源'],['amount','金额'],['status','状态']]},
  procurement:{title:'采购成本',description:'按采购批次记录数量、单价与付款进度。',note:'采购台账用于查看采购支出；商品售出时成本进入订单，不把整批采购款再次扣减利润。',columns:[['id','采购单号'],['store','店铺'],['supplier','供应商'],['sku','SKU'],['quantity','采购数量'],['unit_cost','采购单价'],['amount','采购金额'],['status','付款状态']]},
- firstmile:{title:'头程整柜物流费用',description:'按整柜记录运输费用，跟踪分摊状态。',note:'当前为演示整柜费用台账；“已分摊”是示例状态，不会再次自动分摊或扣减订单成本。',columns:[['id','费用单号'],['container','柜号'],['store','店铺'],['route','运输路线'],['carrier','物流商'],['quantity','件数'],['amount','整柜费用'],['status','分摊状态']]},
+ firstmile:{title:'头程整柜物流费用',description:'按整柜记录运输费用，跟踪分摊状态。',note:'当前为演示整柜费用台账；“已分摊”是示例状态，不会再次自动分摊或扣减订单成本。',columns:[['id','费用单号'],['date','计费日期'],['container','柜号'],['store','店铺'],['route','运输路线'],['carrier','物流商'],['quantity','件数'],['amount','整柜费用'],['status','分摊状态']]},
  storage:{title:'仓储成本',description:'核算海外仓与国内中转仓的周期仓租、拆柜上架及退件换标操作费。',note:'按海外仓与店铺归集周期仓租与出入库操作费（拆柜入库、贴标换标、退货质检），点击上方卡片可切换核对。',columns:[['id','费用单号'],['store','店铺'],['date','计费日期'],['warehouse','仓库名称'],['category_label','费用类型'],['volume','计费体积 / 件数'],['unit_price','计费标准'],['amount','仓储费用'],['status','核对状态']]},
  reimbursement:{title:'报销成本',description:'查看员工报销事项，按处理状态跟进。',note:'报销单审批通过后确认成本，出纳登记回单后更新为已报销。审批中的申请可在资金计划中查看。',columns:[['id','报销单号'],['store','店铺'],['date','费用日期'],['applicant','申请人'],['department','部门'],['purpose','报销事由'],['amount','报销金额'],['status','状态']]},
  marketing:{title:'广告成本',description:'拆分为店铺广告费用与其他广告费用两个部分，分类核算各项广告投入。',note:'按费用归属拆分为店铺广告费用（各店铺商品卡、短视频投流与直播间加热）与其他广告费用（品牌推广、达人公关、站外引流与素材制作），点击上方卡片可切换查看对应明细。',columns:[['id','流水号'],['store','店铺'],['date','费用日期'],['category_label','费用类别'],['account','广告账户'],['channel','投放渠道'],['owner','负责人'],['amount','金额'],['status','状态']]},
@@ -366,7 +368,7 @@ function IncomeSectionCard({
    <div className="table-scroll">
     <table>
      <thead>
-      <tr>{columns.map(([k,l])=><th key={k}>{l}</th>)}<th/></tr>
+      <tr>{columns.map(([k,l])=><th key={k}>{l}</th>)}<th/><th>详情</th></tr>
      </thead>
      <tbody>
       {filtered.slice((pg-1)*10,pg*10).map(r=>(
@@ -384,7 +386,7 @@ function IncomeSectionCard({
          );
         })}
         <td><ChevronRight size={15}/></td>
-       </tr>
+       <td><RecordDetailsButton record={r} /></td></tr>
       ))}
      </tbody>
     </table>
@@ -448,7 +450,10 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
   return()=>{document.body.style.overflow=old;removeEventListener('keydown',close)};
  },[detail]);
 
- const rawMod=report?.modules[page];
+ const isExpense=page==='firstmile'||page==='storage';
+ const expenses=useExpenseRows(page,reload,refreshToken);
+ const hasExpenses=isExpense&&expenses.rows.length>0;
+ const rawMod:Module|undefined=hasExpenses?expenseModule(page,expenses.rows,{store,start,end}):report?.modules[page];
  const legacyMkt=!report?.modules.labor?report?.modules.marketing:undefined;
  const module:Module|undefined=page==='marketing'&&legacyMkt
   ?{
@@ -905,7 +910,7 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
 
  return (
   <div className="commerce finance-modules">
-   {report?.demo&&<div className="notice"><Wallet size={17}/><strong>示例台账</strong><span>{
+   {report?.demo&&!hasExpenses&&!isExpense&&<div className="notice"><Wallet size={17}/><strong>示例台账</strong><span>{
     ['profit','enterprise','reimbursement','cashflow','accounts','cashflow_ledger','cashflow_payables'].includes(page)
      ?'包含演示底账与报销付款中心同步的单据。'
      :'以下为用于演示的订单及费用。'
@@ -945,13 +950,15 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
     </div>
    </section>
 
+   {isExpense&&<ExpenseImport key={page} kind={page} onSaved={()=>{setReload(v=>v+1);setActive(0);setStore('');setStart('');setEnd('');setPeriod('all');setSearch('');setIndex(1)}}/>}
+   {isExpense&&<div className="notice"><Wallet size={17}/><strong>{expenses.loading?'读取中':expenses.error?'数据暂不可用':hasExpenses?'上传费用':'示例台账'}</strong><span>{hasExpenses?'按计费日期和店铺筛选已保存的费用。':expenses.error?'请点击刷新数据重试。':'上传前展示示例费用；上传成功后展示实际导入的费用。'}</span></div>}
    <div className="commerce-filters card">
-    <DateRangeFilter start={start||(meta?.current_start??'')} end={end||(meta?.current_end??'')} referenceDate={report?.latest_date||'2026-11-09'} onChange={range=>{setStart(range.start);setEnd(range.end);setPeriod(range.period)}}/>
+    <DateRangeFilter start={start||(meta?.current_start??'')} end={end||(meta?.current_end??'')} referenceDate={hasExpenses?expenses.rows.reduce((latest,row)=>row.date>latest?row.date:latest,''):report?.latest_date||'2026-11-09'} onChange={range=>{setStart(range.start);setEnd(range.end);setPeriod(range.period)}}/>
     <label>
      店铺
      <select aria-label="店铺筛选" value={store} onChange={e=>setStore(e.target.value)}>
       <option value="">全部店铺</option>
-      {report?.stores.map(s=><option key={s}>{s}</option>)}
+      {(hasExpenses?Array.from(new Set(expenses.rows.map(row=>String(row.store)))):report?.stores||[]).filter(Boolean).map(s=><option key={s}>{s}</option>)}
      </select>
     </label>
 
@@ -967,7 +974,7 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
    </div>
 
    {error&&<div role="alert" className="error">{error}</div>}
-   {isReceiptForecast?(
+   {isExpense&&(expenses.error||expenses.loading)?<div className="empty" role={expenses.error?'alert':'status'}>{expenses.error||'正在读取费用…'}</div>:isReceiptForecast?(
     error?null:reportScope!==scope?<div className="empty" role="status">正在读取预计回款数据…</div>:
     report?.modules.receipt_forecast?<ReceiptForecast forecast={report.modules.receipt_forecast} historyEnd={meta?.current_end} query={search} onQueryChange={setSearch}/>:
     <div className="empty" role="status">暂无预计回款示例数据。</div>
@@ -1139,7 +1146,7 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
       </div>
     )}
 
-    {def.note&&<div className="method-note">{def.note}{page==='income'&&<> 按 SKU 系数估算请查看<a href="#receipt_forecast">预计回款收入</a>；退款明细请查看退款成本。</>}{page==='profit'&&<strong> 当前公司成本：{fmt(module.enterprise_cost)}。</strong>}</div>}
+    {def.note&&<div className="method-note">{hasExpenses?'手动上传费用台账，以填写的费用金额汇总；不自动分摊至订单或重复扣减利润。':def.note}{page==='income'&&<> 按 SKU 系数估算请查看<a href="#receipt_forecast">预计回款收入</a>；退款明细请查看退款成本。</>}{page==='profit'&&<strong> 当前公司成本：{fmt(module.enterprise_cost)}。</strong>}</div>}
 
     {page==='cashflow_ledger'&&(
      <CashflowTrajectoryCard graph={module.flow_graph} selectedNode={cfNode} onSelectNode={setCfNode}/>
@@ -1228,7 +1235,7 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
       <div className="table-scroll">
        <table>
         <thead>
-         <tr>{['店铺','订单数','件数','净收入','店铺成本','退款成本','店铺利润','利润率','企业利润'].map(t=><th key={t}>{t}</th>)}</tr>
+         <tr>{['店铺','订单数','件数','净收入','店铺成本','退款成本','店铺利润','利润率','企业利润'].map(t=><th key={t}>{t}</th>)}<th>详情</th></tr>
         </thead>
         <tbody>
          {module.stores_perf?.map(r=>(
@@ -1260,7 +1267,7 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
            <td className={'nowrap '+(Number(r.enterprise_profit)<0?'negative':'')}>
             {fmt(r.enterprise_profit)}
            </td>
-          </tr>
+          <td><RecordDetailsButton record={r} /></td></tr>
          ))}
         </tbody>
        </table>
@@ -1270,7 +1277,7 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
 
      <section className="card overview-sku overview-sku-last">
       <div className="card-heading"><div><h3>SKU 盈利表现</h3><p>收入与订单利润按店铺、SKU 汇总</p></div></div>
-      <div className="table-scroll"><table><thead><tr>{['店铺','SKU','商品','件数','净收入','订单利润'].map(t=><th key={t}>{t}</th>)}</tr></thead><tbody>{module.sku?.map(r=><tr key={String(r.store)+r.sku}><td>{r.store}</td><td>{r.sku}</td><td>{r.product}</td><td>{r.quantity}</td><td>{fmt(r.income)}</td><td className={Number(r.profit)<0?'negative':''}>{fmt(r.profit)}</td></tr>)}</tbody></table>{!module.sku?.length&&<div className="empty">当前条件下没有 SKU 数据</div>}</div>
+      <div className="table-scroll"><table><thead><tr>{['店铺','SKU','商品','件数','净收入','订单利润'].map(t=><th key={t}>{t}</th>)}<th>详情</th></tr></thead><tbody>{module.sku?.map(r=><tr key={String(r.store)+r.sku}><td>{r.store}</td><td>{r.sku}</td><td>{r.product}</td><td>{r.quantity}</td><td>{fmt(r.income)}</td><td className={Number(r.profit)<0?'negative':''}>{fmt(r.profit)}</td><td><RecordDetailsButton record={r} /></td></tr>)}</tbody></table>{!module.sku?.length&&<div className="empty">当前条件下没有 SKU 数据</div>}</div>
      </section>
     </>}
 
@@ -1361,7 +1368,7 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
       </div>
       <div className="table-scroll">
        <table>
-        <thead><tr>{tableColumns.map(([k,l])=><th key={k}>{l}</th>)}<th/></tr></thead>
+        <thead><tr>{tableColumns.map(([k,l])=><th key={k}>{l}</th>)}<th/><th>详情</th></tr></thead>
         <tbody>{rows.slice((index-1)*10,index*10).map(r=><tr key={r.id} tabIndex={0} onClick={()=>setDetail(r)} onKeyDown={e=>{if(e.key==='Enter')setDetail(r)}}>{tableColumns.map(([k])=><td key={k} className={currencyKeys.has(k)||['orig_balance','orig_amount','target_amount','available_balance','reserved_balance'].includes(k)?'nowrap '+(Number(r[k])<0?'negative':''):''}>{k==='orig_amount'?fmtPlanAmount(r[k],r.orig_currency):k==='target_amount'?fmtPlanAmount(r[k],r.target_currency):k==='status'?<span className={'badge '+(String(r[k]).includes('待')||String(r[k]).includes('未')||String(r[k]).includes('审批')||String(r[k]).includes('建议')?'amber':String(r[k]).includes('退款')||String(r[k]).includes('锁定')?'gray':String(r[k]).includes('专款')?'blue':'green')}>{r[k]}</span>:k==='currency'&&r[k]?<span className={'badge '+(r[k]!=='CNY'?'blue':'green')}>{CURRENCY_NAMES[String(r[k])]?`${CURRENCY_NAMES[String(r[k])]} · ${r[k]}`:r[k]}</span>:k==='category_label'&&['经营流入','结汇/钱包内转','经营流出'].includes(String(r[k]))?<span className={'badge '+(r[k]==='经营流入'?'green':r[k]==='结汇/钱包内转'?'blue':'amber')}>{r[k]}</span>:['orig_balance','available_balance','reserved_balance'].includes(k)&&r.currency && r[k]!==undefined?fmtOrig(r[k],String(r.currency)):k==='category_label'&&page==='refund_cost'?(
  <div className="table-status-stack">
   <span className={'badge '+(r.category==='return_refund'?'green':'amber')}>{r.category_label}</span>
@@ -1379,7 +1386,7 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
    ))}
   </div>
  </div>
-):k==='refund_type_label'?(r[k]==='退货退款'?<span className="badge blue">退货退款</span>:r[k]==='部分退款'?<span className="badge amber">部分退款</span>:r[k]==='仅退款'?<span className="badge gray">仅退款</span>:r[k]??'—'):currencyKeys.has(k)?fmt(r[k]):r[k]??'—'}</td>)}<td><ChevronRight size={15}/></td></tr>)}</tbody>
+):k==='refund_type_label'?(r[k]==='退货退款'?<span className="badge blue">退货退款</span>:r[k]==='部分退款'?<span className="badge amber">部分退款</span>:r[k]==='仅退款'?<span className="badge gray">仅退款</span>:r[k]??'—'):currencyKeys.has(k)?fmt(r[k]):r[k]??'—'}</td>)}<td><ChevronRight size={15}/></td><td><RecordDetailsButton record={r} /></td></tr>)}</tbody>
        </table>
        {!rows.length&&<div className="empty">{isPlanTransfer&&!search?'暂无调拨明细。':'当前条件下没有记录，请调整筛选条件。'}</div>}
       </div>

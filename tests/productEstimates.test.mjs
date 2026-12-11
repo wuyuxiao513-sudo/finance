@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {parseEstimate,collectProductEstimates} from '../server/product-estimates.mjs';
+test('European amounts preserve cents and zero, missing quote is not zero',()=>{assert.deepEqual(parseEstimate('预计运费: 4,48 €'),{cents:448,currency:'EUR',platformText:'预计运费: 4,48 €'});assert.equal(parseEstimate('预计运费: 0,00 €').cents,0);assert.equal(parseEstimate('预计运费: 暂不可用'),null)});
+const products=[{id:'1729910121106348336',name:'A'},{id:'1729910121106348337',name:'B'}];
+const adapter=()=>{let page=0;return {list:async()=>({shop:'Spain (Shop)',total:2,products:[products[page]],hasNext:page===0}),next:async()=>page++,detail:async p=>({id:p.id,shop:'Spain (Shop)',text:'预计运费: 4,48 €'})}};
+test('collect every product across pages and retain per-product quote',async()=>{const r=await collectProductEstimates(adapter());assert.equal(r.total,2);assert.equal(r.products.length,2);assert.equal(r.products[1].estimateCents,448)});
+test('incomplete pagination and shop switching never publish a partial report',async()=>{const a=adapter();a.next=async()=>{};await assert.rejects(collectProductEstimates(a),/没有前进/);const b=adapter();b.detail=async p=>({id:p.id,shop:'other',text:'预计运费: 1,00 €'});await assert.rejects(collectProductEstimates(b),/不一致/)});
+test('explicit unavailable quote keeps the product in the completed inventory',async()=>{const a=adapter();a.detail=async p=>({id:p.id,shop:'Spain (Shop)',text:'',unavailable:'平台未提供'});const r=await collectProductEstimates(a);assert.equal(r.missing,2);assert.equal(r.products[0].estimateCents,null)});

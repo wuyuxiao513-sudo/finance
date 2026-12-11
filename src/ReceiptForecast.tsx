@@ -1,3 +1,5 @@
+import RecordDetailsButton from './RecordDetails';
+import {useMetricDetails,metricAction} from './MetricDetails';
 import {Calculator, Package, Search, Wallet} from 'lucide-react';
 
 type ForecastRow = {
@@ -24,6 +26,7 @@ const percent = new Intl.NumberFormat('zh-CN',{style:'percent',minimumFractionDi
 const amount = (value:string)=>currency.format(Number(value));
 
 export default function ReceiptForecast({forecast,historyEnd,query,onQueryChange}:{forecast:ReceiptForecastModule;historyEnd?:string;query:string;onQueryChange:(value:string)=>void}){
+ const openMetric=useMetricDetails();
  const needle=query.trim().toLowerCase();
  const rows=forecast.rows.filter(row=>[row.sku||'缺少 SKU',row.product].some(value=>value.toLowerCase().includes(needle)));
  return <>
@@ -32,7 +35,7 @@ export default function ReceiptForecast({forecast,historyEnd,query,onQueryChange
     const projected=card.key==='projected_receipts';
     const historical=card.key.startsWith('settled_');
     const Icon=projected?Calculator:card.key==='settled_receipts'?Wallet:Package;
-    return <div className={'card module-card static-card'+(projected?' receipt-forecast-primary':'')} key={card.key}>
+    return <div className={'card module-card static-card'+(projected?' receipt-forecast-primary':'')} key={card.key} {...metricAction(()=>openMetric({title:card.label,summary:amount(card.amount),description:card.hint,columns:['SKU','商品',card.label],rows:forecast.rows.filter(r=>historical?r.settled_count>0:r.unsettled_count>0).map(r=>[r.sku,r.product,projected?(r.expected_receipt===null?'待估算':amount(r.expected_receipt)):amount(historical?(card.key==='settled_sales'?r.settled_sales:r.received):r.unsettled_sales)])}),card.label)}>
      <div><span>{card.label}</span><span className={'stat-icon '+(historical?'amber':'green')}><Icon size={20} aria-hidden="true"/></span></div>
      <strong className={Number(card.amount)<0?'negative':''}>{projected&&!card.count?'—':amount(card.amount)}</strong>
      <small>{projected?`${card.count} 笔已估算${forecast.unestimated_count?` · ${forecast.unestimated_count} 笔待估算`:''}`:`${card.count} 笔 · ${card.hint}`}</small>
@@ -51,7 +54,7 @@ export default function ReceiptForecast({forecast,historyEnd,query,onQueryChange
    </div>
    <div className="table-scroll" role="region" aria-label="SKU 回款测算表格" tabIndex={0}>
     <table aria-labelledby="receipt-forecast-heading">
-     <thead><tr>{['SKU / 商品','历史已结算销售额','历史已结算回款','回款系数','期间未结算销售额','期间预计回款'].map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
+     <thead><tr>{['SKU / 商品','历史已结算销售额','历史已结算回款','回款系数','期间未结算销售额','期间预计回款'].map(label=><th scope="col" key={label}>{label}</th>)}<th>详情</th></tr></thead>
      <tbody>{rows.map(row=><tr key={row.sku}>
       <th scope="row"><span className="receipt-forecast-sku">{row.sku||'缺少 SKU'}</span>{row.product&&<small>{row.product}</small>}</th>
       <td>{amount(row.settled_sales)}<small>{row.settled_count} 笔已结算</small></td>
@@ -59,7 +62,7 @@ export default function ReceiptForecast({forecast,historyEnd,query,onQueryChange
       <td>{row.receipt_rate===null?<span className="receipt-forecast-unavailable">暂无系数</span>:<strong className="receipt-forecast-rate">{percent.format(Number(row.receipt_rate))}</strong>}</td>
       <td>{amount(row.unsettled_sales)}<small>{row.unsettled_count} 笔未结算</small></td>
       <td>{row.expected_receipt!==null?<strong className={Number(row.expected_receipt)<0?'negative':'receipt-forecast-amount'}>{amount(row.expected_receipt)}</strong>:<span className="receipt-forecast-unavailable">{row.unsettled_count?'待估算':'无待结算订单'}</span>}</td>
-     </tr>)}</tbody>
+     <td><RecordDetailsButton record={row} /></td></tr>)}</tbody>
     </table>
     {!rows.length&&<div className="empty" role="status">{needle?'没有匹配的 SKU 或商品。':'当前店铺和日期范围内没有可用订单。'}</div>}
    </div>

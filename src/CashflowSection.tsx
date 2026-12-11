@@ -75,7 +75,7 @@ export const fmtOrig=(v:unknown,curr='CNY')=>{
 export function ensureFxAccounts<T extends Record<string,any>>(rawAccounts:T[]):T[]{
  const mapped=rawAccounts.map(a=>
   a.id==='ACC-TT-ESCROW'
-   ?{...a,name:'PayPal 企业美金钱包',account_no:'demo-account-1@example.com',bank_name:'PayPal Business 商业外币钱包',currency:'USD',fx_rate:'7.12',orig_balance:'5200.00',amount:'37024.00',group:'reserved_pool',group_label:'外币电子钱包',category:'pool',category_label:'外币电子钱包',purpose:'外币收付钱包 · 支付海外达人样品佣金与零星外币支出',status:'正常可用'}
+   ?{...a,name:'PayPal 企业美金钱包',account_no:'paypal@yassclean.com',bank_name:'PayPal Business 商业外币钱包',currency:'USD',fx_rate:'7.12',orig_balance:'5200.00',amount:'37024.00',group:'reserved_pool',group_label:'外币电子钱包',category:'pool',category_label:'外币电子钱包',purpose:'外币收付钱包 · 支付海外达人样品佣金与零星外币支出',status:'正常可用'}
    :a.id==='ACC-ADS-POOL'&&String(a.name||'').includes('预存')
     ?{...a,name:'Airwallex 广告外币钱包',account_no:'AWX-USD-****2048',bank_name:'Airwallex 空中云汇外币电子钱包',group:'reserved_pool',group_label:'外币电子钱包',category:'pool',category_label:'外币电子钱包',status:'正常可用'}
     :a

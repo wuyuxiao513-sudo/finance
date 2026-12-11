@@ -2,19 +2,13 @@ node_modules/
 dist/
 .DS_Store
 *.tsbuildinfo
+.local/
 
-# Local credentials and environment configuration
+# Local secrets and unencrypted database backups
 .env
 .env.*
-!.env.example
-!.env.template
-*.pem
 *.key
-*.p12
-*.pfx
-
-# Runtime files and local databases
-*.log
-.runtime*/
-*.sqlite*
-*.db
+*.key.json
+*.pem
+*.sql
+/database/*.zip

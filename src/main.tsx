@@ -1,4 +1,9 @@
+import {useSellerUpdates} from './sellerUpdates';
+import ProductEstimates from './ProductEstimates';
+import FinancialFeePage from './FinancialFeePage';
+import RecordDetailsButton from './RecordDetails';
 import ShopFeePage from './ShopFeePage';
+import TikTokConnection from './TikTokConnection';
 import CashflowWorkspace from './CashflowWorkspace';
 import EnterpriseFinance from './EnterpriseFinance';
 import {applyPaymentChange,readLocalPayments,PAYMENT_STORAGE_KEY} from './localPayments';
@@ -9,12 +14,14 @@ import './style.css';
 import './refined.css';
 import FinanceModules from './FinanceModules';
 import ShopOverview from './ShopOverview';
+import {MetricDetailsProvider} from './MetricDetails';
+import TikTokOrderPage from './TikTokOrderPage';
 import BankConnections from './BankConnections';
 import {loadDemoPayments} from './demoData';
 import {ApprovalDesk,ApprovalRules,Field,PaymentForm,money,type PaymentData,type Save} from './PaymentCenter';
 import PaymentOverview from './PaymentOverview';
 import './payments.css';
-type Page='affiliate'|'smart_promotion'|'fbt'|'business'|'income'|'receipt_forecast'|'goods'|'shipping'|'commission'|'ad_cost'|'refund_cost'|'profit'|'enterprise'|'procurement'|'firstmile'|'storage'|'reimbursement'|'marketing'|'labor'|'cashflow'|'bank_connections'|'accounts'|'cashflow_ledger'|'cashflow_payables'|'cashflow_receivables'|'create'|'approvals'|'settings'|'payment_center';
+type Page='tiktok_connection'|'affiliate'|'smart_promotion'|'fbt'|'business'|'income'|'receipt_forecast'|'goods'|'shipping'|'commission'|'ad_cost'|'refund_cost'|'profit'|'enterprise'|'procurement'|'firstmile'|'storage'|'reimbursement'|'marketing'|'labor'|'cashflow'|'bank_connections'|'accounts'|'cashflow_ledger'|'cashflow_payables'|'cashflow_receivables'|'create'|'approvals'|'settings'|'payment_center';
 const pages:{id:Page;name:string;icon:typeof Wallet;parent?:Page}[]=[
  {id:'business',name:'店铺总览',icon:LayoutDashboard},
  {id:'income',name:'订单收入',icon:LayoutDashboard,parent:'business'},
@@ -45,6 +52,7 @@ const pages:{id:Page;name:string;icon:typeof Wallet;parent?:Page}[]=[
  {id:'create',name:'发起付款',icon:FileText,parent:'payment_center'},
  {id:'approvals',name:'审批与付款',icon:CircleCheck,parent:'payment_center'},
  {id:'settings',name:'流程设置',icon:BookOpen,parent:'payment_center'},
+ {id:'tiktok_connection',name:'TikTok 账号连接',icon:ShieldCheck},
 ];
 const paymentPages:Page[]=['payment_center','create','approvals','settings'];
 const readPage=():Page=>{
@@ -70,6 +78,7 @@ function App(){
   [modal,setModal]=useState<'supplier'|'contract'|'rate'|null>(null),
   [mobile,setMobile]=useState(false),[rateCurrency,setRateCurrency]=useState('USD');
  const [refreshToken,setRefreshToken]=useState(0);
+ useSellerUpdates(()=>setRefreshToken(v=>v+1));
  const request=useRef(0);
  const [busy,setBusy]=useState(false);
  const saving=useRef(false),currentData=useRef<PaymentData|null>(null);
@@ -193,7 +202,7 @@ function App(){
   if(page==='bank_connections'){setRefreshToken(v=>v+1);return}
   if(await load()){setRefreshToken(v=>v+1);setToast('数据已刷新')}
  }}><RefreshCw size={20}/></button><span className="avatar">管</span><span>管理员</span></div></header>
- <main>{['affiliate','smart_promotion','fbt'].includes(page)?<ShopFeePage page={page} refreshToken={refreshToken}/>:page==='bank_connections'?<BankConnections refreshToken={refreshToken}/>:['business','income','receipt_forecast','goods','shipping','commission','ad_cost','refund_cost'].includes(page)?<ShopOverview page={page} refreshToken={refreshToken}/>:['profit','enterprise','procurement','reimbursement'].includes(page)?<EnterpriseFinance page={page} payments={data} refreshToken={refreshToken}/>:['cashflow','accounts','cashflow_ledger','cashflow_receivables','cashflow_payables'].includes(page)?<CashflowWorkspace page={page} refreshToken={refreshToken}/>:!paymentPages.includes(page)?<FinanceModules page={page} refreshToken={refreshToken}/>:<>
+ <main>{page==='fbt'?<div className="commerce sf-page"><h1>FBT 操作费用</h1><ProductEstimates refreshToken={refreshToken}/></div>:['shipping','affiliate','commission'].includes(page)?<FinancialFeePage page={page} refreshToken={refreshToken}/>:page==='tiktok_connection'?<TikTokConnection refreshToken={refreshToken}/>:page==='smart_promotion'?<ShopFeePage page={page} refreshToken={refreshToken}/>:page==='bank_connections'?<BankConnections refreshToken={refreshToken}/>:['income','goods'].includes(page)?<TikTokOrderPage page={page} refreshToken={refreshToken}/>:['business','receipt_forecast','shipping','commission','ad_cost','refund_cost'].includes(page)?<ShopOverview page={page} refreshToken={refreshToken}/>:['profit','enterprise','procurement','reimbursement'].includes(page)?<EnterpriseFinance page={page} payments={data} refreshToken={refreshToken}/>:['cashflow','accounts','cashflow_ledger','cashflow_receivables','cashflow_payables'].includes(page)?<CashflowWorkspace page={page} refreshToken={refreshToken}/>:!paymentPages.includes(page)?<FinanceModules page={page} refreshToken={refreshToken}/>:<>
   <div className="notice"><ShieldCheck size={17}/><strong>本机演示账簿</strong><span>申报和审批仅保存在当前浏览器；确认付款只登记凭证，不执行银行转账。</span></div>
   <section className="hero payment-heading">
    <div><h1>{page==='create'?'发起报销或对公付款':currentMeta?.name}</h1>
@@ -211,7 +220,7 @@ function App(){
   <div hidden={page!=='payment_center'}><PaymentOverview data={data}/></div>
   {page==='create'&&<PaymentForm data={data} busy={busy} save={save} onCreated={()=>go('approvals')}/>}
   {page==='approvals'&&<ApprovalDesk key={paymentId} initialPaymentId={paymentId} data={data} busy={busy} save={save} newPayment={()=>go('create')}/>}
- {page==='settings'&&<><div className="tabs">{[['审批规则',null],['供应商',data.suppliers.length],['合同',data.contracts.length],['汇率',data.rates.length]].map(([t,n])=><button className={tab===t?'pill selected':'pill'} key={t} onClick={()=>{setTab(String(t));setQuery('')}}>{t}{n!==null&&<b>{n}</b>}</button>)}</div>{tab==='审批规则'?<ApprovalRules key={data.reimbursement_limit} limit={data.reimbursement_limit} busy={busy} save={save}/>:<section className="card"><div className="table-toolbar"><span className="table-label">{tab} <b>{tab==='供应商'?data.suppliers.length:tab==='合同'?data.contracts.length:data.rates.length}</b></span><div className="search"><Search size={19}/><input aria-label="搜索基础资料" placeholder="搜索名称、合同号…" value={query} onChange={e=>setQuery(e.target.value)}/></div></div><div className="table-scroll"><table><thead><tr>{(tab==='供应商'?['供应商','开户行','账号','联系人','建档']:tab==='合同'?['合同号','合同名称','供应商','合同金额','已付 / 占用','剩余可申请']:['币种','名称','参考汇率 → CNY','更新日期','操作']).map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{tab==='供应商'?data.suppliers.filter(s=>(s.name+s.contact).includes(query)).map(s=><tr key={s.id}><td>{s.name}</td><td>{s.bank}</td><td className="mono">{s.account}</td><td>{s.contact}<small>{s.phone}</small></td><td>{s.created}</td></tr>):tab==='合同'?data.contracts.filter(c=>(c.name+c.number).includes(query)).map(c=><tr key={c.id}><td className="mono">{c.number}</td><td>{c.name}</td><td>{data.suppliers.find(s=>s.id===c.supplier_id)?.name}</td><td>{money(c.amount,c.currency)}</td><td>{money(c.paid_amount,c.currency)}<small>占用 {money(c.committed_amount,c.currency)}</small></td><td>{money(c.remaining_amount,c.currency)}</td></tr>):data.rates.filter(r=>(r.currency+r.name).toLowerCase().includes(query.toLowerCase())).map(r=><tr key={r.currency}><td className="mono">{r.currency}</td><td>{r.name}</td><td>{Number(r.rate)}</td><td>{r.updated}</td><td><button className="text-button" disabled={r.currency==='CNY'} onClick={()=>{setRateCurrency(r.currency);setModal('rate')}}>{r.currency==='CNY'?'基准汇率':'编辑'}</button></td></tr>)}</tbody></table></div></section>}</>}
+ {page==='settings'&&<><div className="tabs">{[['审批规则',null],['供应商',data.suppliers.length],['合同',data.contracts.length],['汇率',data.rates.length]].map(([t,n])=><button className={tab===t?'pill selected':'pill'} key={t} onClick={()=>{setTab(String(t));setQuery('')}}>{t}{n!==null&&<b>{n}</b>}</button>)}</div>{tab==='审批规则'?<ApprovalRules key={data.reimbursement_limit} limit={data.reimbursement_limit} busy={busy} save={save}/>:<section className="card"><div className="table-toolbar"><span className="table-label">{tab} <b>{tab==='供应商'?data.suppliers.length:tab==='合同'?data.contracts.length:data.rates.length}</b></span><div className="search"><Search size={19}/><input aria-label="搜索基础资料" placeholder="搜索名称、合同号…" value={query} onChange={e=>setQuery(e.target.value)}/></div></div><div className="table-scroll"><table><thead><tr>{(tab==='供应商'?['供应商','开户行','账号','联系人','建档']:tab==='合同'?['合同号','合同名称','供应商','合同金额','已付 / 占用','剩余可申请']:['币种','名称','参考汇率 → CNY','更新日期','操作']).map(h=><th key={h}>{h}</th>)}<th>详情</th></tr></thead><tbody>{tab==='供应商'?data.suppliers.filter(s=>(s.name+s.contact).includes(query)).map(s=><tr key={s.id}><td>{s.name}</td><td>{s.bank}</td><td className="mono">{s.account}</td><td>{s.contact}<small>{s.phone}</small></td><td>{s.created}</td><td><RecordDetailsButton record={s} /></td></tr>):tab==='合同'?data.contracts.filter(c=>(c.name+c.number).includes(query)).map(c=><tr key={c.id}><td className="mono">{c.number}</td><td>{c.name}</td><td>{data.suppliers.find(s=>s.id===c.supplier_id)?.name}</td><td>{money(c.amount,c.currency)}</td><td>{money(c.paid_amount,c.currency)}<small>占用 {money(c.committed_amount,c.currency)}</small></td><td>{money(c.remaining_amount,c.currency)}</td><td><RecordDetailsButton record={c} /></td></tr>):data.rates.filter(r=>(r.currency+r.name).toLowerCase().includes(query.toLowerCase())).map(r=><tr key={r.currency}><td className="mono">{r.currency}</td><td>{r.name}</td><td>{Number(r.rate)}</td><td>{r.updated}</td><td><button className="text-button" disabled={r.currency==='CNY'} onClick={()=>{setRateCurrency(r.currency);setModal('rate')}}>{r.currency==='CNY'?'基准汇率':'编辑'}</button></td><td><RecordDetailsButton record={r} /></td></tr>)}</tbody></table></div></section>}</>}
  </>}</main><footer><span>YassClean · 财务工作台</span><span><ShieldCheck size={15}/>{page==='bank_connections'?'本机授权查询 · 运行期间保留':'公开演示 · 示例数据'}</span></footer></div>
  {modal&&<div className="overlay" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy){setModal(null);setError('')}}}>
  <div className="modal" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
@@ -222,4 +231,4 @@ function App(){
  {toast&&<div className="toast" role="status"><CircleCheck size={19}/>{toast}</div>}
  </>;
 }
-createRoot(document.getElementById('root')!).render(<App/>);
+createRoot(document.getElementById('root')!).render(<MetricDetailsProvider><App/></MetricDetailsProvider>);

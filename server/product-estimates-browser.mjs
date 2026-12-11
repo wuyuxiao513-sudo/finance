@@ -1,0 +1,30 @@
+import {browserPages,connectPage} from './tiktok-browser.mjs';
+import {collectProductEstimates,parseEstimate} from './product-estimates.mjs';
+const origin='https://seller-es.tiktok.com',pause=ms=>new Promise(r=>setTimeout(r,ms));
+export function productListSnapshot(){
+ const visible=e=>e.getClientRects().length>0;
+ const text=document.body.innerText;
+ const shop=(()=>{const profile=document.querySelector('[data-uid="unified-nav-bar:profile"]');const label=profile?.innerText||text;const match=label.match(/(?:Spain|西班牙|España)\s*\(([^\n]+)\)/);return match?'ES ('+match[1].trim()+')':''})();
+ const candidates=[...document.querySelectorAll('tbody tr,[role="row"],[data-row-key]')].filter(visible);
+ const products=[];for(const row of candidates){const t=row.innerText,id=t.match(/(?:商品\s*)?ID\s*[:：]\s*(\d{10,30})/i)?.[1]||row.querySelector('a[href*="/product/edit/"]')?.href.match(/\/product\/edit\/(\d+)/)?.[1];if(!id||products.some(p=>p.id===id))continue;const name=(row.querySelector('a[href*="product"]')?.textContent||t.split(/\n/).find(x=>x.trim()&&!/^选择|^ID:/.test(x)))?.trim();products.push({id,name:name||id,status:t.match(/在售|已下架|审核中|需要关注|草稿|已删除/)?.[0]||'未提供'})}
+ const totalText=[...document.querySelectorAll('[class*="pagination"]')].filter(visible).map(e=>e.innerText).join(' '),total=Number((totalText.match(/(?:共|总计|总行数[：:]?|of|total)\s*([\d,]+)/i)||text.match(/共\s*([\d,]+)\s*(?:条|件|个)/))?.[1]?.replaceAll(',',''));
+ const next=[...document.querySelectorAll('[class*="pagination-item-next"],button[aria-label*="Next"],button[aria-label*="下一页"],[title="Next Page"]')].find(visible);
+ const hasNext=!!next&&!next.disabled&&next.getAttribute('aria-disabled')!=='true'&&!/disabled/.test(next.className);
+ return {shop,total:Number.isFinite(total)?total:null,products,hasNext};
+}
+export function productDetailSnapshot(){
+ const text=document.body.innerText,section=[...document.querySelectorAll('section,div')].filter(e=>e.getClientRects().length&&e.innerText.includes('物流信息')&&e.innerText.includes('包裹重量')&&e.innerText.includes('包裹尺寸')).sort((a,b)=>a.innerText.length-b.innerText.length)[0],inputs=section?[...section.querySelectorAll('input')].map(e=>e.value).filter(v=>/^\d+(?:[.,]\d+)?$/.test(v)):[];
+ return {id:location.pathname.match(/\/product\/edit\/(\d+)/)?.[1],shop:(()=>{const profile=document.querySelector('[data-uid="unified-nav-bar:profile"]');const label=profile?.innerText||text;const match=label.match(/(?:Spain|西班牙|España)\s*\(([^\n]+)\)/);return match?'ES ('+match[1].trim()+')':''})(),text:section?.innerText||'',weight:inputs[0]?inputs[0]+' '+(section?.innerText.match(/克\s*\(g\)|千克\s*\(kg\)/)?.[0]||''):'' ,dimensions:inputs.slice(1,4).join(' × ')+(inputs.length>=4?' 厘米':''),unavailable:section?.innerText.match(/(?:预计运费\s*[:：]?\s*(?:暂不可用|无法计算|未提供|--|—))|(?:填写[^\n]*后[^\n]*运费)/)?.[0]||''};
+}
+export async function readProductEstimates(progress=()=>{}){
+ const existing=(await browserPages()).find(p=>p.type==='page'&&p.url.startsWith(origin+'/')&&!p.url.includes('/account/'));if(!existing)throw Error('请先登录目标店铺。');
+ // Use a dedicated tab so any unsaved editor in the user's tab remains untouched.
+ const response=await fetch('http://127.0.0.1:9332/json/new?'+encodeURIComponent(origin+'/product/manage'),{method:'PUT'});if(!response.ok)throw Error('无法打开商品管理页。');const target=await response.json(),b=await connectPage(target);
+ try{await b.call('Page.enable');await b.call('Page.bringToFront');await b.wait(`document.body?.innerText.includes('管理商品')&&document.body.innerText.includes('全部')`,60000);
+ await b.evaluate(`(()=>{const all=[...document.querySelectorAll('[role="tab"]')].find(e=>e.textContent.trim()==='全部');if(!all)throw Error('找不到全部商品');all.click();})()`);
+ const dirty=await b.evaluate(`Array.from(document.querySelectorAll('input')).some(e=>/商品名称.*ID|商品名称.*SKU/.test(e.placeholder)&&e.value.trim())`);if(dirty)throw Error('请清空商品搜索条件后重试。');
+ let lastSignature='';
+ const stableList=async()=>{await b.wait(`document.body.innerText.includes('总行数')`,30000);const found=new Map();const count=await b.evaluate("document.querySelectorAll('tr[data-deferred-table-row]').length");for(let i=0;i<count;i++){await b.evaluate(`document.querySelectorAll('tr[data-deferred-table-row]')[${i}]?.scrollIntoView({block:'center'})`);await b.wait(`/ID\\s*[:：]\\s*\\d{10,}/.test(document.querySelectorAll('tr[data-deferred-table-row]')[${i}]?.innerText||'')`,15000);const view=await b.evaluate('('+productListSnapshot.toString()+')()');for(const p of view.products)found.set(p.id,p)}const snapshot=await b.evaluate('('+productListSnapshot.toString()+')()');return {...snapshot,products:count?[...found.values()]:snapshot.products};};
+ return await collectProductEstimates({list:async()=>{const s=await stableList();lastSignature=s.products.map(p=>p.id).join(',');return s},next:async()=>{await b.evaluate(`(()=>{const e=[...document.querySelectorAll('[class*="pagination-item-next"],button[aria-label*="Next"],button[aria-label*="下一页"],[title="Next Page"]')].find(e=>e.getClientRects().length);if(!e)throw Error('next');e.click()})()`);await b.wait(`(${productListSnapshot.toString()})().products.map(p=>p.id).join(',')!==${JSON.stringify(lastSignature)}`)},detail:async product=>{const previous=await b.evaluate('performance.timeOrigin');await b.call('Page.navigate',{url:origin+'/product/edit/'+product.id});await b.wait(`performance.timeOrigin!==${previous}&&location.pathname==='/product/edit/${product.id}'&&document.body?.innerText.includes('物流信息')`,60000);let last='',stable=0;for(let i=0;i<100;i++){let snapshot;try{snapshot=await b.evaluate('('+productDetailSnapshot.toString()+')()')}catch(e){if(i===99)throw e;await pause(500);continue}const signature=JSON.stringify(snapshot);stable=signature===last?stable+1:0;last=signature;if(parseEstimate(snapshot.text)&&stable>=2||snapshot.unavailable&&i>=80&&stable>=20)return snapshot;await pause(500)}throw Error('商品 '+product.id+' 预计运费未加载。')}},progress);
+ }finally{b.close();await fetch('http://127.0.0.1:9332/json/close/'+target.id).catch(()=>{})}
+}

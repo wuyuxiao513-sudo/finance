@@ -1,3 +1,4 @@
+import RecordDetailsButton from './RecordDetails';
 import {useEffect, useRef, useState, type FormEvent, type ReactNode} from 'react';
 import {ArrowRight, ChevronRight, CircleCheck, Landmark, Plus, Search} from 'lucide-react';
 
@@ -184,12 +185,12 @@ export function ApprovalDesk({data,busy,save,newPayment,initialPaymentId=''}:{da
   <div className="approval-desk">
    <section className="card approval-list" aria-label="付款单列表">
     <h2>付款单 <small>{filtered.length} 笔</small></h2>
-    {visible.map(p=><button key={p.id} disabled={busy} className={'approval-list-item '+(selected?.id===p.id?'active':'')}
+    {visible.map(p=><div key={p.id}><button disabled={busy} className={'approval-list-item '+(selected?.id===p.id?'active':'')}
      aria-pressed={selected?.id===p.id} onClick={()=>setId(p.id)}>
      <span className="approval-list-info"><strong>{p.purpose}</strong><small>{p.applicant} · {p.type}</small><small className="mono">{p.id}</small></span>
      <span className="approval-list-amount"><strong>{money(p.amount,p.currency)}</strong><Badge status={p.status}/></span>
      <ChevronRight size={16}/>
-    </button>)}
+    </button><RecordDetailsButton record={p}/></div>)}
     {!visible.length&&<div className="empty">没有符合条件的单据</div>}
     {pageCount>1&&<div className="pagination approval-pagination">
      <button disabled={busy||currentPage===1} onClick={()=>setPage(currentPage-1)}>上一页</button>

@@ -1,3 +1,4 @@
+import RecordDetailsButton from './RecordDetails';
 import DateRangeFilter from './DateRangeFilter';
 import {useState} from 'react';
 import {ChevronRight} from 'lucide-react';
@@ -109,7 +110,7 @@ export default function PaymentOverview({data}:{data:PaymentData}){
      <thead><tr>
       <th scope="col">单据 / 用途</th><th scope="col">店铺 / 申请人</th><th scope="col">申请日期</th>
       <th scope="col">原币金额</th><th scope="col">折合人民币</th><th scope="col">状态 / 节点</th>
-     </tr></thead>
+     <th>详情</th></tr></thead>
      <tbody>{details.slice(first,first+pageSize).map(({payment,store,submitted})=>{
       const state=stateByValue.get(payment.status)!;
       return <tr key={payment.id}>
@@ -125,7 +126,7 @@ export default function PaymentOverview({data}:{data:PaymentData}){
        </td>
        <td><span className={'badge '+(state.tone==='paid'?'green':state.tone==='paying'?'amber':'blue')}>{state.label}</span>
         {state.tone!=='paid'&&<small>{payment.node}</small>}</td>
-      </tr>;
+      <td><RecordDetailsButton record={payment} /></td></tr>;
      })}</tbody>
     </table>
    </div>:<p className="empty">{invalidDates?'请调整日期后查看明细。':'当前筛选下暂无付款单据。'}</p>}
