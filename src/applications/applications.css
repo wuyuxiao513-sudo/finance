@@ -1,0 +1,114 @@
+.app-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.app-preview button{margin-left:auto}
+.app-denied{padding:24px}
+.yc-applications{
+  --tint:#eff8f2;
+  --line:var(--border,#dfe8e1);
+  color:var(--ink);
+  font-size:14px;
+}
+.yc-applications :is(.layout,.apply){display:grid;gap:20px;align-items:start}
+.yc-applications .apply{grid-template-columns:minmax(0,1fr) minmax(270px,31%)}
+.yc-applications .layout{grid-template-columns:minmax(250px,30%) minmax(0,1fr)}
+.yc-applications :is(.sheet,.layout>section,.permissions,.flow){padding:24px;min-width:0;overflow:visible}
+.yc-applications :is(.bar,.row,.sort,.money,.upload,.stage,.inline,h3){display:flex;align-items:center;gap:9px}
+.yc-applications :is(.bar>span:empty,.grow){flex:1}
+.yc-applications .wrap{flex-wrap:wrap;gap:12px;margin-top:20px}
+.yc-applications h3{font-size:16px;font-weight:600;margin:0}
+.yc-applications h3 svg{color:var(--green)}
+.yc-applications svg{width:17px;height:17px;flex:none}
+.yc-applications :is(.sheet,.layout,.summary,.permissions) :is(small,p){display:block;color:var(--muted);font-size:13px;line-height:1.6}
+.yc-applications hr{border:none;border-top:1px solid var(--line);margin:24px 0}
+.yc-applications .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
+.yc-applications :is(.identity,.three){grid-template-columns:repeat(3,minmax(0,1fr))}
+.yc-applications .wide{grid-column:1/-1;min-width:0}
+.yc-applications :is(label,.label){color:var(--ink);font-size:13px;font-weight:500}
+.yc-applications :is(.sheet,.layout,.roleEdit) :is(input,select,textarea,.trigger){
+  width:100%;min-width:0;min-height:40px;font:inherit;font-size:14px;color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:white;
+}
+.yc-applications :is(label>input,label>select,label>textarea,.label+div){margin-top:7px}
+.yc-applications :is(.sheet,.layout,.roleEdit) input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;min-height:0;margin:0}
+.yc-applications .inline{display:inline-flex;white-space:nowrap;margin-right:8px}
+.yc-applications textarea{display:block;resize:vertical}
+.yc-applications .money{gap:0}
+.yc-applications .sheet .money select{width:100px;flex:none;border-radius:8px 0 0 8px;background:#f7faf8}
+.yc-applications .sheet .money input{border-radius:0 8px 8px 0;margin-left:-1px;font-variant-numeric:tabular-nums}
+.yc-applications .upload{position:relative;justify-content:center;overflow-wrap:anywhere;background:#fafcfb;padding:16px;border:1px dashed #b4ccbc;border-radius:9px}
+.yc-applications .upload :is(b,svg){color:var(--green)}
+.yc-applications .upload>svg{width:24px;height:24px}
+.yc-applications .upload input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+.yc-applications .upload button{position:relative}
+.yc-applications :is(.upload:hover,.upload:focus-within,.over,.on,.row:hover){background:var(--tint);color:var(--green)}
+.yc-applications .foot{margin-top:24px;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap}
+.yc-applications .summary{position:sticky;top:90px;overflow:hidden;display:block;padding:0}
+.yc-applications .ticket{display:block;padding:24px;background:var(--tint);margin:0;border:0;border-radius:0;border-bottom:1px solid var(--line)}
+.yc-applications .ticket small{display:inline;margin-left:6px}
+.yc-applications .ticket strong{display:block;overflow-wrap:anywhere;font-size:28px;line-height:1.35;margin:12px 0;color:var(--ink)}
+.yc-applications .rate{color:var(--muted);font-size:13px}
+.yc-applications .flow .stage{position:relative;gap:14px;margin-top:22px}
+.yc-applications .stage i{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#e5f4eb;color:#197e48;font-style:normal;font-weight:600}
+.yc-applications .stage+.stage:before{content:'';position:absolute;height:18px;left:16px;top:-20px;border-left:1px solid #c7ddcf}
+.yc-applications .flow>small{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.yc-applications .picker{position:relative}
+.yc-applications .sheet .trigger.muted{color:var(--muted)}
+.yc-applications :is(.trigger,.cols button,.matches button,.result){width:100%;justify-content:space-between;text-align:left;white-space:normal;font-weight:400}
+.yc-applications .trigger[aria-expanded=true]{border-color:var(--green)}
+.yc-applications .picker .menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;background:white;box-shadow:0 9px 32px #112e241a;border:1px solid var(--line);border-radius:12px;padding:8px}
+.yc-applications :is(.menu,.tree) .search{display:flex;align-items:center;gap:6px;width:100%;border:1px solid var(--line);padding:0 10px;border-radius:8px;color:var(--muted)}
+.yc-applications :is(.menu,.tree) .search input{border:none;padding:8px 0;min-height:36px}
+.yc-applications .cols{display:flex;overflow:auto;margin-top:7px}
+.yc-applications .cols>div{flex:1 0 33.33%;max-height:240px;overflow:auto;padding:0 4px}
+.yc-applications .cols>div+div{border-left:1px solid var(--line)}
+.yc-applications :is(.cols button,.matches button,.result,.plain){border:none;box-shadow:none;padding:8px;font-size:13px;overflow-wrap:anywhere}
+.yc-applications .matches{max-height:256px;overflow:auto}
+.yc-applications .back{display:none}
+.yc-applications .layout .tree{padding:20px 12px;overflow:auto}
+.yc-applications .tree h3{padding-left:6px}
+.yc-applications .tree .search{margin:14px 0}
+.yc-applications .row{gap:0;border-radius:7px;padding:2px 0}
+.yc-applications .plain{background:transparent;min-height:30px;padding:5px}
+.yc-applications .grow{justify-content:flex-start;color:inherit;text-align:left;white-space:normal}
+.yc-applications .schema-field{display:grid;grid-template-columns:auto minmax(0,1fr) 27% auto auto;align-items:center;gap:8px;margin:10px 0}
+.yc-applications .sort{gap:0}
+.yc-applications .sort button{padding:3px}
+.yc-applications .roleRow{display:grid;grid-template-columns:1fr 2fr 1.3fr 1fr 130px;gap:16px;align-items:center;padding:16px 12px;border-bottom:1px solid var(--line);font-size:13px;overflow-wrap:anywhere;line-height:1.7}
+.yc-applications .roleRow.heading{background:#f5f8f7;color:var(--muted);border-radius:8px 8px 0 0}
+.yc-applications .roleRow .plain{color:var(--green);gap:4px;white-space:nowrap}
+.yc-applications :is(.roleRow.editing,.roleEdit){background:var(--tint)}
+.yc-applications .roleEdit{padding:20px;border-radius:8px;margin:10px 0}
+.yc-applications .roleEdit>label{display:block;max-width:330px}
+.yc-applications fieldset{border:none;margin:18px 0;padding:0;min-width:0}
+.yc-applications legend{font-weight:600;padding:0;margin-bottom:6px}
+.yc-applications .roleEdit label.inline{margin:5px 20px 6px 0}
+.yc-applications .request-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding-right:8px;border-bottom:1px solid var(--line)}
+.yc-applications .request-row.active{background:var(--tint)}
+.yc-applications .request-row .approval-list-item{grid-template-columns:minmax(0,1fr) auto;border-bottom:none;min-width:0;padding:14px 10px}
+.yc-applications .request-facts>div,.yc-applications .flow-line{display:flex;align-items:center;gap:10px;padding:12px;overflow-wrap:anywhere}
+.yc-applications .request-facts>div{border-bottom:1px solid var(--line);justify-content:space-between;white-space:pre-wrap}
+.yc-applications .request-facts span{color:var(--muted)}
+.yc-applications .request-facts b{font-weight:500}
+.yc-applications .approval-detail h3{margin:20px 0 10px}
+.yc-applications .flow-line small{margin-left:auto}
+.yc-applications .flow-line.current{background:var(--tint);color:var(--green);border-radius:8px}
+@media(max-width:1120px){
+  .yc-applications .apply{grid-template-columns:1fr}
+  .yc-applications .summary{position:static}
+  .yc-applications .roleRow{gap:8px;padding:10px}
+  .yc-applications .layout{grid-template-columns:1fr}
+}
+@media(max-width:740px){
+  .yc-applications :is(.grid,.apply,.layout){grid-template-columns:minmax(0,1fr)}
+  .yc-applications :is(.sheet,.layout>section,.permissions,.flow,.ticket){padding:15px}
+  .yc-applications .schema-field{grid-template-columns:auto minmax(0,1fr) auto}
+  .yc-applications .schema-field select{grid-column:1/3;grid-row:2}
+  .yc-applications .cols>div:not(:last-child),.yc-applications .roleRow.heading{display:none}
+  .yc-applications .back{display:block}
+  .yc-applications .roleRow{grid-template-columns:minmax(0,1fr) auto}
+  .yc-applications .roleRow .bar{grid-row:1;grid-column:2}
+  .yc-applications .roleRow>div:not(.bar){grid-column:1/-1}
+  .yc-applications .roleRow>div:nth-child(2):before{content:'页面　'}
+  .yc-applications .roleRow>div:nth-child(3):before{content:'审批　'}
+  .yc-applications .roleRow>div:nth-child(4):before{content:'公司　'}
+  .yc-applications .roleEdit{padding:12px}
+}

@@ -30,7 +30,7 @@ function summarize(rows:Payment[]){
   a==='CNY'?-1:b==='CNY'?1:a.localeCompare(b))};
 }
 
-export default function PaymentOverview({data}:{data:PaymentData}){
+export default function PaymentOverview({data,canViewRecords=true}:{data:PaymentData;canViewRecords?:boolean}){
  const [filters,setFilters]=useState(defaultFilters);
  const [selected,setSelected]=useState<OverviewStatus|null>(null);
  const [page,setPage]=useState(1);
@@ -43,7 +43,7 @@ export default function PaymentOverview({data}:{data:PaymentData}){
  const end=filters.end;
  const invalidDates=Boolean(start&&end&&start>end);
  const stateByValue=new Map<string,(typeof states)[number]>(states.map(state=>[state.value,state]));
- const payments=data.payments.map(payment=>({
+ const payments=data.payments.filter(p=>!p.application||p.amount!=='').map(payment=>({
   payment,
   store:payment.workflow?.store||noStore,
   submitted:(payment.history?.[0]?.time||payment.updated).slice(0,10),
@@ -114,9 +114,9 @@ export default function PaymentOverview({data}:{data:PaymentData}){
      <tbody>{details.slice(first,first+pageSize).map(({payment,store,submitted})=>{
       const state=stateByValue.get(payment.status)!;
       return <tr key={payment.id}>
-       <td><a className="payment-overview-record" href={'#approvals?payment='+encodeURIComponent(payment.id)}>
+       <td>{canViewRecords?<a className="payment-overview-record" href={'#approvals?payment='+encodeURIComponent(payment.id)}>
         {payment.purpose}<ChevronRight size={14}/>
-       </a><small>{payment.type} · {payment.id}</small>
+       </a>:payment.purpose}<small>{payment.application?.kind||payment.type} · {payment.id}</small>
         <small className="payment-overview-mobile-data">{payment.applicant} · {submitted}</small></td>
        <td>{store}<small>{payment.applicant}</small></td>
        <td className="nowrap">{submitted}</td>

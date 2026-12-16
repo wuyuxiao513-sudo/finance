@@ -1,0 +1,13 @@
+{
+  "file": "finance_v2_20261216201412.zip.enc",
+  "format": "FINDB001",
+  "encryption": "AES-256-GCM",
+  "encryptedBytes": 1382564,
+  "encryptedSha256": "8ad492bb26c5d6ff6d905b99563ce170cffdebbf96395667a2d301960f923a79",
+  "archiveSha256": "bc68240992de19853842eda18907e59649af2ccf63a80e9fd9e9818132e4265b",
+  "createdAt": "2026-12-16T12:14:52.641Z",
+  "tables": 9,
+  "views": 3,
+  "totalRows": 7868,
+  "keyIncluded": false
+}

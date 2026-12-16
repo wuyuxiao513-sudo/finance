@@ -1,3 +1,5 @@
+import CostRequests from './applications/CostRequests';
+import {routedRows,mergeCostRows} from './applications/costRouting';
 import RecordDetailsButton from './RecordDetails';
 import ExpenseImport,{useExpenseRows,expenseModule} from './ExpenseImport';
 import DateRangeFilter from './DateRangeFilter';
@@ -404,7 +406,7 @@ function IncomeSectionCard({
  );
 }
 
-export default function FinanceModules({page,refreshToken=0}:{page:string;refreshToken?:number}){
+export default function FinanceModules({page,refreshToken=0,payments=[]}:{page:string;refreshToken?:number;payments?:Row[]}){
  const planDetails=useRef<HTMLDetailsElement>(null);
  const [report,setReport]=useState<Report|null>(null),
   [reportScope,setReportScope]=useState(''),
@@ -455,7 +457,7 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
  const hasExpenses=isExpense&&expenses.rows.length>0;
  const rawMod:Module|undefined=hasExpenses?expenseModule(page,expenses.rows,{store,start,end}):report?.modules[page];
  const legacyMkt=!report?.modules.labor?report?.modules.marketing:undefined;
- const module:Module|undefined=page==='marketing'&&legacyMkt
+ let module:Module|undefined=page==='marketing'&&legacyMkt
   ?{
     ...legacyMkt,
     cards:legacyMkt.cards.filter(c=>c.key!=='salary'),
@@ -872,6 +874,9 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
    rows:mktRows,
   });
  }
+ const requests=routedRows(payments,page);
+ const linked=requests.filter(r=>(!store||r.store===store)&&(!start||r.date>=start)&&(!end||r.date<=end));
+ if(module&&linked.length)module=mergeCostRows(module,linked);
  const isCashflow=page==='cashflow';
  const plan=isCashflow?report?.modules.cashflow_plan:undefined;
  const detailModule=plan??module;
@@ -953,12 +958,12 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
    {isExpense&&<ExpenseImport key={page} kind={page} onSaved={()=>{setReload(v=>v+1);setActive(0);setStore('');setStart('');setEnd('');setPeriod('all');setSearch('');setIndex(1)}}/>}
    {isExpense&&<div className="notice"><Wallet size={17}/><strong>{expenses.loading?'读取中':expenses.error?'数据暂不可用':hasExpenses?'上传费用':'示例台账'}</strong><span>{hasExpenses?'按计费日期和店铺筛选已保存的费用。':expenses.error?'请点击刷新数据重试。':'上传前展示示例费用；上传成功后展示实际导入的费用。'}</span></div>}
    <div className="commerce-filters card">
-    <DateRangeFilter start={start||(meta?.current_start??'')} end={end||(meta?.current_end??'')} referenceDate={hasExpenses?expenses.rows.reduce((latest,row)=>row.date>latest?row.date:latest,''):report?.latest_date||'2026-11-09'} onChange={range=>{setStart(range.start);setEnd(range.end);setPeriod(range.period)}}/>
+    <DateRangeFilter start={start||(meta?.current_start??'')} end={end||(meta?.current_end??'')} referenceDate={requests.length?requests.reduce((last,r)=>r.date>last?r.date:last,hasExpenses?expenses.rows.reduce((last,r)=>r.date>last?r.date:last,''):report?.latest_date||''):hasExpenses?expenses.rows.reduce((latest,row)=>row.date>latest?row.date:latest,''):report?.latest_date||'2026-11-09'} onChange={range=>{setStart(range.start);setEnd(range.end);setPeriod(requests.length&&range.period!=='all'?'custom':range.period)}}/>
     <label>
      店铺
      <select aria-label="店铺筛选" value={store} onChange={e=>setStore(e.target.value)}>
       <option value="">全部店铺</option>
-      {(hasExpenses?Array.from(new Set(expenses.rows.map(row=>String(row.store)))):report?.stores||[]).filter(Boolean).map(s=><option key={s}>{s}</option>)}
+      {Array.from(new Set([...(hasExpenses?expenses.rows.map(row=>String(row.store)):report?.stores||[]),...requests.map(r=>r.store)])).filter(Boolean).map(s=><option key={s}>{s}</option>)}
      </select>
     </label>
 
@@ -1369,7 +1374,7 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
       <div className="table-scroll">
        <table>
         <thead><tr>{tableColumns.map(([k,l])=><th key={k}>{l}</th>)}<th/><th>详情</th></tr></thead>
-        <tbody>{rows.slice((index-1)*10,index*10).map(r=><tr key={r.id} tabIndex={0} onClick={()=>setDetail(r)} onKeyDown={e=>{if(e.key==='Enter')setDetail(r)}}>{tableColumns.map(([k])=><td key={k} className={currencyKeys.has(k)||['orig_balance','orig_amount','target_amount','available_balance','reserved_balance'].includes(k)?'nowrap '+(Number(r[k])<0?'negative':''):''}>{k==='orig_amount'?fmtPlanAmount(r[k],r.orig_currency):k==='target_amount'?fmtPlanAmount(r[k],r.target_currency):k==='status'?<span className={'badge '+(String(r[k]).includes('待')||String(r[k]).includes('未')||String(r[k]).includes('审批')||String(r[k]).includes('建议')?'amber':String(r[k]).includes('退款')||String(r[k]).includes('锁定')?'gray':String(r[k]).includes('专款')?'blue':'green')}>{r[k]}</span>:k==='currency'&&r[k]?<span className={'badge '+(r[k]!=='CNY'?'blue':'green')}>{CURRENCY_NAMES[String(r[k])]?`${CURRENCY_NAMES[String(r[k])]} · ${r[k]}`:r[k]}</span>:k==='category_label'&&['经营流入','结汇/钱包内转','经营流出'].includes(String(r[k]))?<span className={'badge '+(r[k]==='经营流入'?'green':r[k]==='结汇/钱包内转'?'blue':'amber')}>{r[k]}</span>:['orig_balance','available_balance','reserved_balance'].includes(k)&&r.currency && r[k]!==undefined?fmtOrig(r[k],String(r.currency)):k==='category_label'&&page==='refund_cost'?(
+        <tbody>{rows.slice((index-1)*10,index*10).map(r=><tr key={r.id} tabIndex={0} onClick={()=>setDetail(r)} onKeyDown={e=>{if(e.key==='Enter')setDetail(r)}}>{tableColumns.map(([k])=><td key={k} className={currencyKeys.has(k)||['orig_balance','orig_amount','target_amount','available_balance','reserved_balance'].includes(k)?'nowrap '+(Number(r[k])<0?'negative':''):''}>{k==='id'&&r.application?<a href={'#approvals?payment='+encodeURIComponent(r.id)} onClick={e=>e.stopPropagation()}>{r.purpose}</a>:k==='orig_amount'?fmtPlanAmount(r[k],r.orig_currency):k==='target_amount'?fmtPlanAmount(r[k],r.target_currency):k==='status'?<span className={'badge '+(String(r[k]).includes('待')||String(r[k]).includes('未')||String(r[k]).includes('审批')||String(r[k]).includes('建议')?'amber':String(r[k]).includes('退款')||String(r[k]).includes('锁定')?'gray':String(r[k]).includes('专款')?'blue':'green')}>{r[k]}</span>:k==='currency'&&r[k]?<span className={'badge '+(r[k]!=='CNY'?'blue':'green')}>{CURRENCY_NAMES[String(r[k])]?`${CURRENCY_NAMES[String(r[k])]} · ${r[k]}`:r[k]}</span>:k==='category_label'&&['经营流入','结汇/钱包内转','经营流出'].includes(String(r[k]))?<span className={'badge '+(r[k]==='经营流入'?'green':r[k]==='结汇/钱包内转'?'blue':'amber')}>{r[k]}</span>:['orig_balance','available_balance','reserved_balance'].includes(k)&&r.currency && r[k]!==undefined?fmtOrig(r[k],String(r.currency)):k==='category_label'&&page==='refund_cost'?(
  <div className="table-status-stack">
   <span className={'badge '+(r.category==='return_refund'?'green':'amber')}>{r.category_label}</span>
   <small>细分类型：{r.refund_type_label}（{r.cost_formula}）</small>
@@ -1396,6 +1401,7 @@ export default function FinanceModules({page,refreshToken=0}:{page:string;refres
    </>;
    })()}
 
+   {!!linked.length&&<CostRequests title={page==='firstmile'?'物流费用申报明细':'广告费用申报明细'} rows={linked}/>}
    {detail&&<div className="overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setDetail(null)}}><div className="modal detail" role="dialog" aria-modal="true" aria-labelledby="module-detail-title"><div className="modal-head"><div><div className="eyebrow">{detail.source==='报销与付款中心'?'报销与付款中心':'本地台账'}</div><h2 id="module-detail-title">{detail.id}</h2></div><button className="icon-button" aria-label="关闭详情" onClick={()=>setDetail(null)}><X/></button></div><div className="modal-body"><div className="detail-grid">{Object.entries(detail).filter(([k,v])=>!['id','category','fee_type','refund_type','steps','from_id','to_id','node_id','group','account_id','funds_reserved'].includes(k)&&typeof v!=='object').map(([k,v])=><div key={k}><small>{isCashflow&&k==='orig_amount'&&detail.category==='reserve_transfer'?'转出金额':k==='target_amount'?'预计到账金额':k==='target_currency'?'到账币种':labels[k]||k}</small><p>{isCashflow&&k==='orig_amount'?fmtPlanAmount(v,detail.orig_currency):k==='target_amount'?fmtPlanAmount(v,detail.target_currency):currencyKeys.has(k)||k==='refund'?fmt(v):['orig_balance','available_balance','reserved_balance'].includes(k)&&detail.currency?fmtOrig(v,String(detail.currency)):k==='currency'&&CURRENCY_NAMES[String(v)]?`${CURRENCY_NAMES[String(v)]} (${v})`:String(v)}</p></div>)}</div><TraceStepsPanel steps={detail.steps as TraceStep[]|undefined}/></div><div className="modal-footer"><span>{detail.source==='报销与付款中心'?'由付款单自动同步':'演示台账记录'}</span><button onClick={()=>setDetail(null)}>关闭</button></div></div></div>}
   </div>
  );

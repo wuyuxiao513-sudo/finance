@@ -1,0 +1,29 @@
+.expense-report .er-filters,.expense-report .er-link{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.expense-report .er-filters{padding:18px}
+.expense-report select{min-width:110px;max-width:100%;font:inherit;color:inherit;padding:10px;border:1px solid var(--border);background:white;border-radius:8px}
+.expense-report .er-filters select{flex:1 1 130px}
+.expense-report .er-totals,.expense-report .er-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0}
+.expense-report .er-totals button.card{display:block;text-align:left;height:auto;padding:20px;white-space:normal;overflow-wrap:anywhere}
+.expense-report .er-totals strong{display:block;font-size:clamp(20px,1.8vw,30px);margin:12px 0}
+.expense-report small,.expense-report p{display:block;font-size:13px;line-height:1.7;color:var(--muted)}
+.expense-report a{color:var(--green);margin-left:auto;text-decoration:none;font-weight:600}
+.expense-report .er-grid{grid-template-columns:minmax(280px,34%) minmax(0,1fr);align-items:start}
+.expense-report .er-grid section{padding:20px}
+.expense-report .er-grid section>.bar{margin-bottom:14px;min-height:40px}
+.expense-report .er-grid .bar select{width:auto;max-width:55%}
+.expense-report .er-grid button:is(.er-bucket,.er-item button){height:auto;width:100%;border:0;padding:14px 8px;text-align:left;box-shadow:none;white-space:normal;overflow-wrap:anywhere}
+.expense-report .er-grid button.er-bucket{display:block}
+.expense-report .er-grid .er-item button{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:14px;border-top:1px solid var(--border);border-radius:0}
+.expense-report .er-item button div:nth-child(3){text-align:right}
+.expense-report .er-more,.expense-report .er-grid button[aria-pressed=true]{background:var(--tint);padding:14px;border-radius:8px;overflow-wrap:anywhere}
+.expense-report .er-track{height:6px;background:#edf1ef;border-radius:6px;margin:9px 0}
+.expense-report .er-track div{background:var(--green);height:100%;border-radius:6px}
+@media(max-width:1100px){
+ .expense-report .er-grid{grid-template-columns:minmax(0,1fr)}
+ .expense-report .er-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .expense-report .er-totals button.card,.expense-report .er-grid section{padding:12px}
+ .expense-report .er-grid .er-item button{grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+ .expense-report .er-item button div:first-child{grid-column:1/-1}
+}

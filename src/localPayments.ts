@@ -1,3 +1,4 @@
+import {advanceApplication,newApplication} from './applications/ledger.ts';
 type Row=Record<string,any>;
 export const PAYMENT_STORAGE_KEY='yassclean.local-payments.v1';
 export function readLocalPayments<T>(base:T):T{
@@ -12,7 +13,18 @@ const required=(value:unknown,name:string)=>{if(typeof value!=='string'||!value.
 const nodeNames=['部门审批','财务核资','总经办终审','出纳付款'];
 export function applyPaymentChange<T>(input:T,path:string,method:string,body:Row,now:string,id:string):T{
  const data:any=structuredClone(input);
- if(path==='payments'&&method==='POST'){
+ if(path==='application-categories'&&method==='PUT'){
+  if(JSON.stringify(data.categories??null)!==JSON.stringify(body.previous))throw Error('类目已变更，请刷新后重试');
+  data.categories=structuredClone(body.categories);
+ }else if(path==='application-permissions'&&method==='PUT'){
+  if(JSON.stringify(data.permissions??null)!==JSON.stringify(body.previous))throw Error('角色权限已变更，请刷新后重试');
+  if(!body.permissions.some((r:Row)=>r.id==='admin'&&r.menus.includes(4)))throw Error('请保留系统管理员的角色权限入口');
+  data.permissions=structuredClone(body.permissions);
+ }else if(path==='applications'&&method==='POST'){
+  if(body.request_id&&data.payments.some((p:Row)=>p.request_id===body.request_id))return data;
+  if(JSON.stringify(data.categories??null)!==JSON.stringify(body.previous))throw Error('类目已变更，请刷新并重新选择');
+  data.payments.unshift(newApplication(data,body,now,id));
+ }else if(path==='payments'&&method==='POST'){
   if(body.request_id&&data.payments.some((p:Row)=>p.request_id===body.request_id))return data;
   if(!data.types.includes(body.type))throw new Error('请选择有效款项类型');
   const applicant=required(body.applicant,'申请人'),store=required(body.store,'归属店铺'),purpose=required(body.purpose,'用途说明');
@@ -29,7 +41,12 @@ export function applyPaymentChange<T>(input:T,path:string,method:string,body:Row
   const payment=data.payments.find((p:Row)=>p.id===path.split('/')[1]);if(!payment)throw new Error('单据不存在');
   if(payment.stage!==body.expected_stage||payment.status!==body.expected_status||payment.history.length!==body.expected_revision)throw new Error('单据状态已变化，请刷新后重试');
   if(!['审批中','待付款'].includes(payment.status))throw new Error('单据已经结束，不能重复操作');
-  const old=structuredClone(payment),minor=amount(payment.amount),note=String(body.note||'').trim();
+  if(payment.application&&body.action==='approve'){
+   advanceApplication(payment,now,String(body.note||'').trim());
+   return data;
+  }
+  if(payment.application&&body.action==='return_finance')throw Error('三级审批申请不适用旧流程');
+  const old=structuredClone(payment),minor=payment.application&&payment.amount===''&&body.action==='reject'?0:amount(payment.amount),note=String(body.note||'').trim();
   const selected=data.accounts.find((a:Row)=>a.id===(body.account_id||payment.planned_account));
   const checkAccount=()=>{if(!selected||selected.status!=='正常可用'||selected.currency!==payment.currency)throw new Error('请选择正常可用的同币种账户');const own=old.status==='待付款'&&old.planned_account===selected.id?minor:0;if(amount(selected.available_balance,true)+own<minor)throw new Error('账户可用余额不足')};
   if(body.action==='reject'){required(note,'驳回原因');payment.status='已驳回';payment.node='已驳回';payment.recognized_at=null}

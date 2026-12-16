@@ -1,3 +1,4 @@
+import type {Application,Category,Role} from './applications/ledger';
 import RecordDetailsButton from './RecordDetails';
 import {useEffect, useRef, useState, type FormEvent, type ReactNode} from 'react';
 import {ArrowRight, ChevronRight, CircleCheck, Landmark, Plus, Search} from 'lucide-react';
@@ -8,6 +9,7 @@ type Workflow = {
  recipient_account:string; recipient_bank:string; limit:string; needs_executive:boolean;
 };
 export type Payment = {
+ application?:Application;request_id?:string;
  id:string; type:string; department:string; applicant:string; project:string;
  supplier_id:number|null; contract_id:number|null; currency:string; amount:string; rate:string;
  cny:string; due:string; purpose:string; notes:string; stage:number; status:string; node:string;
@@ -25,6 +27,7 @@ type Account = {
  orig_balance:string; reserved_balance:string; available_balance:string;
 };
 export type PaymentData = {
+ expenseSummaryReady?:boolean;categories?:Category[];permissions?:Role[];
  production?:boolean;
  payments:Payment[]; suppliers:Supplier[]; contracts:Contract[]; rates:Rate[]; types:string[];
  stores:string[]; expenses:string[]; invoice_statuses:string[]; accounts:Account[];
@@ -206,7 +209,7 @@ export function ApprovalDesk({data,busy,save,newPayment,initialPaymentId=''}:{da
  </>;
 }
 
-function ApprovalDetail({payment:p,data,busy,save}:{payment:Payment;data:PaymentData;busy:boolean;save:Save}){
+export function ApprovalDetail({payment:p,data,busy,save}:{payment:Payment;data:PaymentData;busy:boolean;save:Save}){
  const pending=p.status==='待付款';
  const active=p.status==='审批中'||pending;
  const canChoose=pending||p.stage===1||(p.stage===2&&!p.planned_account);
@@ -297,23 +300,4 @@ function ApprovalDetail({payment:p,data,busy,save}:{payment:Payment;data:Payment
     <small>{h.actor} · {h.time.slice(0,19).replace('T',' ')}</small><p>{h.note}</p></div>)}</div>
   </details>
  </section>;
-}
-
-export function ApprovalRules({limit,busy,save}:{limit:string;busy:boolean;save:Save}){
- const [value,setValue]=useState(limit);
- return <form className="card payment-form" onSubmit={event=>{
-  event.preventDefault();
-  void save('payment-policy','PUT',{reimbursement_limit:value},'审批规则已保存');
- }}>
-  <div className="form-grid">
-   <Field label="常规报销免总经办终审上限（CNY）">
-    <input type="number" required min="0" max="999999999999" step="0.01" value={value} onChange={e=>setValue(e.target.value)}/>
-   </Field>
-   <div className="payment-summary">
-    <strong>部门审批 → 财务核资 → 总经办终审 → 出纳付款</strong>
-    <p>金额不超过上限且有发票或其他凭证的员工报销，核资通过后直接交给出纳。暂缺发票及对公付款均走总经办终审。</p>
-   </div>
-  </div>
-  <div className="form-footer"><span>新提交的单据使用已保存的规则。</span><button className="primary" disabled={busy}>{busy?'保存中…':'保存审批规则'}</button></div>
- </form>;
 }
